@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/user-navbar :: head('Bộ sưu tập • Recipe Discovery')}">
+  <meta charset="UTF-8">
+  <title>Bộ sưu tập</title>
+</head>
+<style>
+    .coll-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      padding: 22px;
+      transition: all .25s;
+      cursor: pointer;
+      border: 1px solid var(--gray-200);
+      height: 100%;
+    }
+    .coll-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--green-300);
+    }
+    .coll-icon-bg {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-100), var(--green-200));
+      color: var(--green-700);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .coll-name { font-size: 17px; font-weight: 700; color: var(--gray-900); }
+    .coll-desc {
+      font-size: 13px; color: var(--gray-500); margin-top: 6px;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .coll-meta { font-size: 12px; color: var(--gray-400); margin-top: 12px; }
+    .vis-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    }
+    .vis-private { background: #fef2f2; color: #dc2626; }
+    .vis-public  { background: #ecfdf5; color: #059669; }
+    .vis-shared  { background: #eff6ff; color: #2563eb; }
+</style>
+<body>
+
+<div th:replace="~{fragments/user-navbar :: navbar('collections')}"></div>
+
+<main class="page-main">
+  <div class="page-shell">
+  <div class="container py-4">
+
+    <div class="page-header">
+      <div class="d-flex align-items-center">
+        <span class="page-icon-bg"><i class="fa-solid fa-bookmark"></i></span>
+        <div>
+          <h1 class="page-title">Bộ sưu tập của bạn</h1>
+          <div class="page-subtitle">Tổ chức và chia sẻ các công thức yêu thích</div>
+        </div>
+      </div>
+      <a th:href="@{/app/collections/new}" class="btn btn-success rounded-pill px-4 shadow-soft">
+        <i class="fa-solid fa-plus me-1"></i>Tạo bộ sưu tập
+      </a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+      <i class="fa-solid fa-circle-check me-2"></i>
+      <span th:text="${success}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+      <i class="fa-solid fa-triangle-exclamation me-2"></i>
+      <span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4" th:each="c : ${collections}">
+        <div class="coll-card" role="link" tabindex="0"
+             th:attr="data-href=@{/app/collections/{id}(id=${c.id})}"
+             onclick="window.location.href=this.dataset.href"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href=this.dataset.href}">
+          <div class="d-flex align-items-start gap-3 mb-2">
+            <div class="coll-icon-bg"><i class="fa-solid fa-bookmark"></i></div>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="coll-name" th:text="${c.name}">Collection</div>
+                <span class="vis-badge"
+                      th:classappend="${c.visibility == 'PUBLIC'} ? 'vis-public' : (${c.visibility == 'SHARED'} ? 'vis-shared' : 'vis-private')">
+                  <i th:class="${c.visibility == 'PUBLIC'} ? 'fa-solid fa-globe' : (${c.visibility == 'SHARED'} ? 'fa-solid fa-link' : 'fa-solid fa-lock')"></i>
+                  <span th:text="${c.visibility == 'PUBLIC'} ? 'Công khai' : (${c.visibility == 'SHARED'} ? 'Chia sẻ' : 'Riêng tư')">Private</span>
+                </span>
+              </div>
+              <div class="coll-desc" th:text="${c.description} ?: 'Chưa có mô tả'">Mô tả</div>
+            </div>
+          </div>
+          <div class="coll-meta d-flex align-items-center gap-3 mt-2">
+            <span>
+              <i class="fa-solid fa-book-bookmark me-1 text-success"></i>
+              <span th:text="${recipeCounts[c.id]} ?: 0">0</span> công thức
+            </span>
+            <span>
+              <i class="fa-regular fa-calendar me-1"></i>
+              <span th:text="${#dates.format(c.createdAt, 'dd/MM/yyyy')}">01/01</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div th:if="${#lists.isEmpty(collections)}" class="col-12">
+        <div class="empty-state">
+          <i class="fa-solid fa-bookmark"></i>
+          <p>Chưa có bộ sưu tập nào</p>
+          <small>Hãy tạo bộ sưu tập đầu tiên để lưu các công thức yêu thích!</small>
+          <div class="mt-3">
+            <a th:href="@{/app/collections/new}" class="btn btn-success rounded-pill px-4">
+              <i class="fa-solid fa-plus me-1"></i>Tạo bộ sưu tập
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

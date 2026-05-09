@@ -1,397 +1,361 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:replace="~{fragments/user-navbar :: head('Công thức của tôi • Recipe Discovery')}">
     <meta charset="UTF-8">
     <title>Công thức cá nhân • Recipe Discovery</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <style>
-        body {
-            background: #f5f5f7;
-            font-family: system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-        }
-
-        /* ==================== NAVBAR ==================== */
-        .navbar-custom {
-            background: linear-gradient(90deg, #22c55e, #16a34a, #15803d);
-            padding: 10px 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-            backdrop-filter: blur(8px);
-        }
-        .navbar-brand {
-            letter-spacing: .7px;
-            font-size: 20px;
-            font-weight: 700;
-            color: white !important;
-        }
-        .nav-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: none;
-            font-size: 18px;
-            transition: 0.25s;
-        }
-        .nav-icon:hover {
-            background: rgba(255,255,255,0.25);
-            transform: translateY(-2px);
-        }
-
-        /* ==================== SIDEBAR ==================== */
-        .sidebar-card {
-            background: linear-gradient(180deg, #f7e9dd 0%, #e7d5c9 100%);
-            border-radius: 18px;
-            box-shadow: 0 14px 35px rgba(0,0,0,0.15);
-            padding: 20px 15px;
-        }
-        .sidebar-title {
-            font-weight: 700;
-            color: #92400e;
-            text-align: center;
-            margin-bottom: 16px;
-            font-size: 17px;
-        }
-        .sidebar-item-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            border-radius: 12px;
-            padding: 10px 14px;
-            border: none;
-            background: transparent;
-            color: #4b301f;
-            font-size: 15px;
-            font-weight: 500;
-            transition: 0.2s;
-            margin-bottom: 6px;
-        }
-        .sidebar-item-btn:hover {
-            background: rgba(255,255,255,0.8);
-            transform: translateX(3px);
-        }
-        .sidebar-item-btn.active {
-            background: #4caf50;
-            color: white;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            font-weight: 600;
-        }
-        .sidebar-item-btn .icon {
-            width: 28px;
-            height: 28px;
-            background: rgba(255,255,255,0.8);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-
-        /* ==================== CARD ==================== */
-        .recipe-card {
-            border-radius: 22px;
-            overflow: hidden;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.18);
-            background: white;
-            transition: 0.25s ease-in-out;
-            cursor: pointer;
-        }
-        .recipe-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 14px 35px rgba(0,0,0,0.28);
-        }
-        .card-img-wrap {
-            position: relative;
-            height: 190px;
-            overflow: hidden;
-        }
-        .card-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: 0.35s;
-        }
-        .recipe-card:hover img { transform: scale(1.06); }
-
-        .category-pill {
-            position: absolute;
-            top: 12px; right: 12px;
-            color: white;
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
-        }
-        .recipe-title { font-weight: 700; font-size: 17px; color: #1f2933; }
-        .meta-label { font-size: 13px; color: #6b7280; }
-        .btn-card {
-            border-radius: 10px;
-            font-size: 13px;
-            padding: 6px 8px;
-        }
-        .btn-edit    { background: #66bb6a; color: #fff; }
-        .btn-share   { background: #4dabf7; color: #fff; }
-        .btn-delete  { background: #ef5350; color: #fff; }
-        .btn-card:hover { opacity: .85; }
-
-        .navbar { position: relative; z-index: 2050; }
-        .navbar .dropdown-menu { z-index: 2051 !important; }
-        .recipe-card { z-index: 1; }
-
-        .pagination .page-link {
-            border: none;
-            color: #15803d;
-            font-weight: 600;
-            padding: 10px 20px;
-            border-radius: 50px !important;
-        }
-        .pagination .page-item.disabled .page-link {
-            color: #9ca3af;
-            background: transparent;
-        }
-        .pagination .page-link:hover:not(.disabled) {
-            background: #f0fdf4;
-            color: #166534;
-        }
-
-        /* ✅ QUAN TRỌNG: hiển thị xuống dòng trong preview nguyên liệu */
-        .preline-clamp {
-            white-space: pre-line;      /* hiển thị \n thành xuống dòng */
-            line-height: 1.4;
-            margin-bottom: 0;
-
-            /* ✅ giới hạn số dòng cho gọn card (nếu không muốn thì xóa 4 dòng dưới) */
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-    </style>
 </head>
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom position-relative">
-    <div class="container-fluid px-3">
-        <a class="navbar-brand" th:href="@{/app/home}">Recipe Discovery</a>
+<div th:replace="~{fragments/user-navbar :: navbar('home')}"></div>
 
-        <!-- SEARCH GIỮA -->
-        <div class="flex-grow-1 d-none d-md-flex justify-content-center">
-            <form class="d-flex align-items-center gap-2" th:action="@{/app/home}" method="get">
-                <input class="form-control rounded-pill" style="max-width:420px" type="search" name="q"
-                       placeholder="Tìm theo tên hoặc nguyên liệu..." th:value="${keyword}">
-                <select class="form-select rounded-pill" style="width:160px" name="userCategoryId">
-                    <option value="">Tất cả chế độ ăn</option>
-                    <option th:each="c : ${categories}"
-                            th:value="${c.id}"
-                            th:selected="${userCategoryId != null and userCategoryId == c.id}"
-                            th:text="${c.name}"></option>
-                </select>
-                <button class="btn btn-light rounded-pill px-4" type="submit">Tìm</button>
+<style>
+    .home-banner {
+        min-height: 230px;
+        border-radius: 16px;
+        overflow: hidden;
+        padding: 28px;
+        color: #fff;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        background:
+            linear-gradient(90deg, rgba(7,17,15,.82), rgba(7,17,15,.24)),
+            var(--home-banner-url, url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1400&auto=format&fit=crop&q=80')) center/cover;
+        box-shadow: 0 22px 56px rgba(15,23,42,.18);
+        margin-bottom: 22px;
+    }
+    .home-banner h1 { font-size: 34px; line-height: 1.08; font-weight: 800; margin: 0; letter-spacing: 0; }
+    .home-banner p { max-width: 620px; color: rgba(255,255,255,.82); margin: 10px 0 0; }
+    .filter-action-btn { min-height: 46px; border-radius: 12px !important; }
+    .quick-collections { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+    .collection-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .collection-chip-card {
+        min-width: 180px;
+        border: 1px solid rgba(148,163,184,.22);
+        border-radius: 12px;
+        padding: 12px;
+        background: #fff;
+        text-decoration: none;
+        color: #10201d;
+        transition: transform .16s, box-shadow .16s;
+    }
+    .collection-chip-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15,23,42,.10); color:#10201d; }
+    @media (max-width: 991.98px) {
+        .home-banner { align-items: flex-start; flex-direction: column; }
+        .home-banner h1 { font-size: 28px; }
+        .quick-collections { grid-template-columns: 1fr; }
+    }
+</style>
+
+<main class="page-main">
+    <div class="page-shell">
+    <div class="container py-4">
+
+        <!-- ALERTS -->
+        <div th:if="${param.sharedSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            Công thức đã được chia sẻ vào Vòng Bếp.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${param.created}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>Đã thêm công thức mới.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${param.updated}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>Đã cập nhật công thức.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${param.deleted}" class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-trash-can me-2"></i>Đã xóa công thức.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <section class="home-banner"
+                 th:style="${siteSettings != null and siteSettings.bannerImageUrl != null and !#strings.isEmpty(siteSettings.bannerImageUrl)} ? '--home-banner-url: url(' + ${siteSettings.bannerImageUrl} + ')' : ''">
+            <div>
+                <h1 th:text="${siteSettings != null and siteSettings.bannerTitle != null ? siteSettings.bannerTitle : 'Bếp riêng của bạn'}">Bếp riêng của bạn</h1>
+                <p th:text="${siteSettings != null and siteSettings.bannerSubtitle != null ? siteSettings.bannerSubtitle : 'Lưu công thức, gom vào bộ sưu tập riêng và chia sẻ món ngon vào Vòng Bếp thân thiết.'}">
+                    Lưu công thức, gom vào bộ sưu tập riêng và chia sẻ món ngon vào Vòng Bếp thân thiết.
+                </p>
+            </div>
+            <a class="btn btn-light rounded-3 px-4 fw-bold" th:href="@{/app/recipes/new}">
+                <i class="fa-solid fa-plus me-1"></i>Thêm công thức
+            </a>
+        </section>
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <div class="d-flex align-items-center">
+                <span class="page-icon-bg"><i class="fa-solid fa-book-bookmark"></i></span>
+                <div>
+                    <h1 class="page-title">Công thức của bạn</h1>
+                    <div class="page-subtitle">Quản lý và chia sẻ công thức với vòng thân thiết của bạn</div>
+                </div>
+            </div>
+            <a class="btn btn-success rounded-pill px-4 shadow-soft" th:href="@{/app/recipes/new}">
+                <i class="fa-solid fa-plus me-1"></i>Thêm công thức
+            </a>
+        </div>
+
+        <!-- SEARCH + TAG FILTER -->
+        <div class="content-card mb-4">
+            <form class="row g-2 align-items-end" th:action="@{/app/home}" method="get">
+                <div class="col-lg-7">
+                    <label class="form-label">
+                        <i class="fa-solid fa-magnifying-glass text-success me-1"></i>Tìm kiếm
+                    </label>
+                    <input type="search" name="q" class="form-control"
+                           list="home-title-suggestions"
+                           placeholder="Tìm theo tên công thức..." th:value="${keyword}">
+                    <datalist id="home-title-suggestions">
+                        <option th:each="s : ${searchSuggestions}" th:value="${s}"></option>
+                    </datalist>
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label">
+                        <i class="fa-solid fa-tags text-success me-1"></i>Khám phá ẩm thực
+                    </label>
+                    <select class="form-select" name="tagId">
+                        <option value="">Tất cả</option>
+                        <option th:each="c : ${allTags}"
+                                th:value="${c.id}"
+                                th:selected="${tagId != null and tagId == c.id}"
+                                th:text="${c.name}"></option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <button type="submit" class="btn btn-success w-100 filter-action-btn">
+                        <i class="fa-solid fa-filter me-1"></i>Lọc
+                    </button>
+                </div>
             </form>
         </div>
 
-        <!-- ICONS + USER -->
-        <div class="d-flex align-items-center gap-2">
-            <button class="nav-icon" title="Chế độ sáng/tối"><i class="bi bi-sun-fill"></i></button>
-            <button class="nav-icon" title="Thông báo"><i class="bi bi-bell-fill"></i></button>
-            <button class="nav-icon" title="Tin nhắn"><i class="bi bi-chat-dots-fill"></i></button>
-
-            <div class="dropdown">
-                <button class="nav-icon dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow">
-                    <li class="dropdown-item-text px-3">
-                        <strong th:text="${session.USER.fullName}">User</strong><br>
-                        <small class="text-muted" th:text="${session.USER.email}"></small>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <form th:action="@{/logout}" method="post">
-                            <button class="dropdown-item text-danger" type="submit">Đăng xuất</button>
-                        </form>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container-fluid">
-    <div class="row gx-4 mt-2">
-
-        <!-- SIDEBAR -->
-        <div class="col-md-3 col-lg-2 mb-3">
-            <div class="sidebar-card">
-                <div class="sidebar-title">MỤC LỤC</div>
-
-                <button class="sidebar-item-btn active" onclick="location.href='/app/home'">
-                    <span class="icon"><i class="bi bi-house-door-fill"></i></span>
-                    <span class="label">Công thức cá nhân</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/community'">
-                    <span class="icon"><i class="bi bi-people-fill"></i></span>
-                    <span class="label">Công thức cộng đồng</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/meal-plan'">
-                    <span class="icon"><i class="bi bi-calendar3"></i></span>
-                    <span class="label">Kế hoạch bữa ăn</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/categories'">
-                    <span class="icon"><i class="bi bi-rocket-takeoff-fill"></i></span>
-                    <span class="label">Chế độ ăn của tôi</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/nutrition-calculator'">
-                    <span class="icon"><i class="bi bi-calculator-fill"></i></span>
-                    <span class="label">Tính toán dinh dưỡng</span>
-                </button>
-
-                <div class="d-flex justify-content-between align-items-center mt-4 pt-2 border-top border-warning-subtle">
-                    <small class="text-muted">Tổng:</small>
-                    <span class="badge bg-success fs-6" th:text="${#lists.size(recipes)}">0</span>
+        <div class="content-card mb-4">
+            <div class="quick-collections">
+                <form th:action="@{/app/collections/new}" method="post">
+                    <div class="section-title">Bộ sưu tập riêng</div>
+                    <div class="input-group">
+                        <input name="name" class="form-control" required maxlength="100" placeholder="VD: Bữa tối trong tuần">
+                        <input type="hidden" name="visibility" value="PRIVATE">
+                        <button class="btn btn-success filter-action-btn" type="submit">
+                            <i class="fa-solid fa-folder-plus me-1"></i>Tạo
+                        </button>
+                    </div>
+                </form>
+                <div>
+                    <div class="section-title">Đang lưu</div>
+                    <div class="collection-strip" th:if="${collections != null and !#lists.isEmpty(collections)}">
+                        <a class="collection-chip-card" th:each="c : ${collections}" th:href="@{/app/collections/{id}(id=${c.id})}">
+                            <div class="fw-bold text-truncate" th:text="${c.name}">Tên bộ sưu tập</div>
+                            <small class="text-muted">
+                                <i class="fa-solid fa-lock me-1" th:if="${c.visibility == 'PRIVATE'}"></i>
+                                <i class="fa-solid fa-link me-1" th:unless="${c.visibility == 'PRIVATE'}"></i>
+                                <span th:text="${recipeCounts != null ? recipeCounts[c.id] : 0}">0</span> công thức
+                            </small>
+                        </a>
+                    </div>
+                    <div class="text-muted small" th:if="${collections == null or #lists.isEmpty(collections)}">
+                        Tạo bộ sưu tập riêng ngay tại trang chủ để gom các món muốn nấu lại.
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- MAIN CONTENT -->
-        <div class="col-md-9 col-lg-10">
+        <!-- RECIPE GRID WITH PAGINATION -->
+        <div th:with="pageSize=12,
+                      pageParam=${param.page},
+                      pageNum=${pageParam == null || #strings.isEmpty(pageParam[0]) ? 0 : #conversions.convert(pageParam[0], 'java.lang.Integer')},
+                      totalRecipes=${#lists.size(recipes)},
+                      totalPages=${totalRecipes == 0 ? 1 : (totalRecipes + pageSize - 1) / pageSize},
+                      start=${pageNum * pageSize},
+                      end=${start + pageSize > totalRecipes ? totalRecipes : start + pageSize},
+                      currentRecipes=${totalRecipes == 0 ? recipes : recipes.subList(start, end)}">
 
-            <!-- Alert chia sẻ thành công -->
-            <div th:if="${param.sharedSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
-                Công thức của bạn đã được gửi lên cộng đồng và đang chờ admin duyệt!
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
+            <div class="row g-4">
+                <div class="col-sm-6 col-md-4 col-xl-3" th:each="r : ${currentRecipes}">
+                    <div class="recipe-card h-100"
+                         role="link" tabindex="0"
+                         th:attr="data-href=@{/app/recipes/{id}(id=${r.id})}"
+                         onclick="window.location.href=this.dataset.href"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href=this.dataset.href}">
+                        <div class="card-img-wrap">
+                            <img th:src="${r.imageUrl} ?: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=220&fit=crop'"
+                                 alt="recipe" loading="lazy">
+                            <span class="category-pill"
+                                  th:style="'background:' + ${(r.userCategory != null and r.userCategory.colorCode != null) ? r.userCategory.colorCode : '#22c55e'}">
+                                <span th:text="${(r.userCategory != null and r.userCategory.icon != null) ? r.userCategory.icon : '🍽️'}"></span>
+                                <span th:text="${(r.userCategory != null and r.userCategory.name != null) ? r.userCategory.name : 'Chưa phân loại'}"></span>
+                            </span>
+                        </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold mb-0">Công thức của bạn</h4>
-                <button class="btn btn-success shadow-sm rounded-pill px-4"
-                        th:onclick="'window.location.href=\'/app/recipes/new\''">
-                    <i class="bi bi-plus"></i> Thêm công thức
-                </button>
-            </div>
+                        <!-- Share status overlay on image (góc trái-trên) -->
+                        <div th:if="${r.shareStatus == 'SHARED'}" class="share-overlay">
+                            <span th:if="${r.shareStatus == 'SHARED'}" class="badge-status bg-soft-success">
+                                <i class="fa-solid fa-user-group"></i>Đã share
+                            </span>
+                        </div>
 
-            <!-- PHÂN TRANG 12 MÓN/TRANG -->
-            <div th:with="pageSize=12,
-                          pageParam=${param.page},
-                          pageNum=${pageParam == null || #strings.isEmpty(pageParam[0]) ? 0 : #conversions.convert(pageParam[0], 'java.lang.Integer')},
-                          totalRecipes=${#lists.size(recipes)},
-                          totalPages=${totalRecipes == 0 ? 1 : (totalRecipes + pageSize - 1) / pageSize},
-                          start=${pageNum * pageSize},
-                          end=${start + pageSize > totalRecipes ? totalRecipes : start + pageSize},
-                          currentRecipes=${totalRecipes == 0 ? recipes : recipes.subList(start, end)}">
+                        <div class="p-3 d-flex flex-column" style="min-height:190px">
+                            <div class="recipe-title mb-2" th:text="${r.title}">Tên công thức</div>
 
-                <div class="row g-4">
-                    <div class="col-sm-6 col-md-4 col-lg-3" th:each="r : ${currentRecipes}">
-                        <div class="recipe-card" th:onclick="'window.location.href=\'/app/recipes/' + ${r.id} + '\''">
-                            <div class="card-img-wrap">
-                                <img th:src="${r.imageUrl} ?: 'https://via.placeholder.com/400x220'" alt="recipe">
-
-                                <!-- ✅ FIX NULL userCategory: luôn có pill an toàn -->
-                                <span class="category-pill"
-                                      th:style="'background:' + ${(r.userCategory != null and r.userCategory.colorCode != null) ? r.userCategory.colorCode : '#4caf50'}">
-                                    <span th:text="${(r.userCategory != null and r.userCategory.icon != null) ? r.userCategory.icon : '🍽️'}"></span>
-                                    <span th:text="${(r.userCategory != null and r.userCategory.name != null) ? r.userCategory.name : 'Chưa phân loại'}"></span>
-                                </span>
+                            <div class="text-muted small mb-2 preline-clamp"
+                                 th:if="${r.ingredients != null and !#strings.isEmpty(r.ingredients)}"
+                                 th:text="${r.ingredients}"></div>
+                            <div class="text-muted small mb-2 fst-italic"
+                                 th:if="${r.ingredients == null or #strings.isEmpty(r.ingredients)}">
+                                Chưa có nguyên liệu.
                             </div>
 
-                            <div class="p-3 d-flex flex-column">
-                                <div class="recipe-title mb-1" th:text="${r.title}">Tên công thức</div>
+                            <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
+                                <span class="meta-chip meta-chip-fire">
+                                    <i class="fa-solid fa-fire"></i>
+                                    <span th:text="${(r.calories != null ? r.calories : 0)} + ' calo'">0 calo</span>
+                                </span>
+                                <span class="meta-chip meta-chip-time">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span th:text="${(r.cookingTime != null ? r.cookingTime : 0)} + ' phút'">0 phút</span>
+                                </span>
+                                <span class="meta-chip"
+                                      th:each="t : ${recipeTagMap != null ? recipeTagMap[r.id] : null}"
+                                      th:style="'border-color:' + ${t.colorCode} + '; color:' + ${t.colorCode}"
+                                      th:text="${t.name}">Tag</span>
+                            </div>
 
-                                <!-- ✅ FIX: hiển thị xuống dòng nguyên liệu -->
-                                <div class="text-muted small mb-2 preline-clamp"
-                                     th:if="${r.ingredients != null and !#strings.isEmpty(r.ingredients)}"
-                                     th:text="${r.ingredients}">Nguyên liệu...</div>
+                            <div class="mt-auto d-flex gap-2 align-items-center">
+                                <!-- Primary action: Sửa hoặc trạng thái chia sẻ -->
+                                <a th:href="@{'/app/recipes/' + ${r.id} + '/edit'}"
+                                   class="btn btn-edit btn-card flex-fill"
+                                   onclick="event.stopPropagation()">
+                                    <i class="fa-solid fa-pen me-1"></i>Sửa công thức
+                                </a>
 
-                                <div class="text-muted small mb-2"
-                                     th:if="${r.ingredients == null or #strings.isEmpty(r.ingredients)}">
-                                    Chưa có nguyên liệu.
-                                </div>
-
-                                <div class="d-flex justify-content-between align-items-center mt-3">
-                                    <span class="d-flex align-items-center gap-2 text-danger fw-semibold">
-                                        <i class="bi bi-fire fs-5"></i>
-                                        <strong th:text="${r.calories} + ' calo'">0 calo</strong>
-                                    </span>
-                                    <span class="d-flex align-items-center gap-2 text-success fw-semibold">
-                                        <i class="bi bi-clock fs-5"></i>
-                                        <strong th:text="${r.cookingTime} + ' phút'">0 phút</strong>
-                                    </span>
-                                </div>
-
-                                <div th:if="${r.shareStatus != null}" class="mb-3 text-center">
-                                    <span th:if="${r.shareStatus == 'PENDING'}" class="badge bg-warning text-dark">Đang chờ duyệt</span>
-                                    <span th:if="${r.shareStatus == 'APPROVED'}" class="badge bg-success">Đã duyệt</span>
-                                    <span th:if="${r.shareStatus == 'REJECTED'}" class="badge bg-danger">Bị từ chối</span>
-                                </div>
-
-                                <div class="mt-auto d-flex gap-1">
-                                    <button class="btn btn-edit btn-card flex-fill"
-                                            th:onclick="'event.stopPropagation(); window.location.href=\'/app/recipes/' + ${r.id} + '/edit\''"
-                                            th:disabled="${r.shareStatus == 'APPROVED'}">Sửa</button>
-
-                                    <div class="flex-fill">
-                                        <form th:if="${r.shareStatus == null || r.shareStatus == 'REJECTED'}"
-                                              th:action="@{'/app/recipes/' + ${r.id} + '/share'}" method="post">
-                                            <button class="btn btn-share btn-card w-100">Chia sẻ</button>
-                                        </form>
-                                        <button th:if="${r.shareStatus == 'PENDING'}" class="btn btn-secondary btn-card w-100" disabled>Đang chờ</button>
-                                        <button th:if="${r.shareStatus == 'APPROVED'}" class="btn btn-success btn-card w-100" disabled>Đã duyệt</button>
-                                    </div>
-
-                                    <form th:action="@{'/app/recipes/' + ${r.id} + '/delete'}" method="post" class="flex-fill">
-                                        <button class="btn btn-delete btn-card w-100">Xóa</button>
-                                    </form>
+                                <!-- Kebab menu cho các action khác -->
+                                <div class="dropdown" onclick="event.stopPropagation()">
+                                    <button class="btn btn-card btn-kebab" type="button"
+                                            data-bs-toggle="dropdown" aria-expanded="false"
+                                            aria-label="Tùy chọn khác">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-app">
+                                        <li>
+                                            <a class="dropdown-item"
+                                               th:href="@{'/app/recipes/' + ${r.id}}">
+                                                <i class="fa-solid fa-share-nodes me-2 text-success"></i>Chia sẻ riêng tư
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                               th:href="@{'/app/recipes/' + ${r.id}}">
+                                                <i class="fa-regular fa-eye me-2 text-primary"></i>Xem chi tiết
+                                            </a>
+                                        </li>
+                                        <li th:if="${collections != null and !#lists.isEmpty(collections)}"><hr class="dropdown-divider"></li>
+                                        <li th:if="${collections != null and !#lists.isEmpty(collections)}" class="px-2 pb-1">
+                                            <form th:action="@{/app/collections/{id}/recipes/add(id=${collections[0].id})}"
+                                                  method="post"
+                                                  onsubmit="this.action='/app/collections/' + this.collectionId.value + '/recipes/add'">
+                                                <input type="hidden" name="recipeId" th:value="${r.id}">
+                                                <label class="small text-muted fw-semibold mb-1">Thêm vào bộ sưu tập</label>
+                                                <div class="input-group input-group-sm">
+                                                    <select name="collectionId" class="form-select">
+                                                        <option th:each="c : ${collections}" th:value="${c.id}" th:text="${c.name}"></option>
+                                                    </select>
+                                                    <button class="btn btn-success" type="submit"><i class="fa-solid fa-plus"></i></button>
+                                                </div>
+                                            </form>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form th:action="@{'/app/recipes/' + ${r.id} + '/delete'}" method="post" class="m-0">
+                                                <button type="submit" class="dropdown-item text-danger"
+                                                        onclick="return confirm('Xóa công thức “' + this.dataset.title + '”? Hành động không thể hoàn tác.')"
+                                                        th:attr="data-title=${r.title}">
+                                                    <i class="fa-solid fa-trash me-2"></i>Xóa công thức
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <div th:if="${#lists.isEmpty(recipes)}" class="text-center text-muted py-5 col-12">
-                        <i class="bi bi-emoji-frown fs-1"></i>
-                        <p class="mt-3">Bạn chưa có công thức nào. Hãy thêm món đầu tiên nào!</p>
-                    </div>
                 </div>
 
-                <!-- PHÂN TRANG -->
-                <div class="text-center mt-5" th:if="${totalPages > 1}">
-                    <nav>
-                        <ul class="pagination justify-content-center">
-                            <li class="page-item" th:classappend="${pageNum == 0 ? 'disabled' : ''}">
-                                <a class="page-link rounded-pill px-4"
-                                   th:href="@{/app/home(page=${pageNum-1}, q=${param.q}, userCategoryId=${param.userCategoryId})}">Trước</a>
-                            </li>
-
-                            <li class="page-item disabled mx-4">
-                                <span class="page-link bg-white text-success fw-bold">
-                                    Trang <span th:text="${pageNum + 1}"></span> / <span th:text="${totalPages}"></span>
-                                </span>
-                            </li>
-
-                            <li class="page-item" th:classappend="${pageNum >= totalPages-1 ? 'disabled' : ''}">
-                                <a class="page-link rounded-pill px-4"
-                                   th:href="@{/app/home(page=${pageNum+1}, q=${param.q}, userCategoryId=${param.userCategoryId})}">Sau</a>
-                            </li>
-                        </ul>
-                    </nav>
+                <!-- EMPTY STATE -->
+                <div th:if="${#lists.isEmpty(recipes)}" class="col-12">
+                    <!-- Khi đang lọc/tìm -->
+                    <div th:if="${(keyword != null and !#strings.isEmpty(keyword)) or tagId != null}"
+                         class="empty-state">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <p>Không tìm thấy công thức phù hợp</p>
+                        <small th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                            Không có kết quả cho "<strong th:text="${keyword}"></strong>". Thử từ khóa khác hoặc bỏ bộ lọc nhé!
+                        </small>
+                        <small th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+                            Thử bỏ bớt bộ lọc để xem nhiều công thức hơn.
+                        </small>
+                        <div class="mt-3">
+                            <a th:href="@{/app/home}" class="btn btn-outline-success rounded-pill px-4">
+                                <i class="fa-solid fa-arrow-rotate-left me-1"></i>Xóa bộ lọc
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Khi user chưa có công thức nào -->
+                    <div th:unless="${(keyword != null and !#strings.isEmpty(keyword)) or tagId != null}"
+                         class="empty-state">
+                        <i class="fa-solid fa-book-open"></i>
+                        <p>Bộ sưu tập công thức của bạn còn trống</p>
+                        <small>Hãy thêm món đầu tiên hoặc mở Vòng Bếp để xem công thức được chia sẻ riêng tư.</small>
+                        <div class="mt-3 d-flex justify-content-center gap-2 flex-wrap">
+                            <a th:href="@{/app/recipes/new}" class="btn btn-success rounded-pill px-4">
+                                <i class="fa-solid fa-plus me-1"></i>Thêm công thức đầu tiên
+                            </a>
+                            <a th:href="@{/app/community}" class="btn btn-outline-success rounded-pill px-4">
+                                <i class="fa-solid fa-users me-1"></i>Mở Vòng Bếp
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
 
+            <!-- PAGINATION -->
+            <div class="text-center mt-5" th:if="${totalPages > 1}">
+                <nav aria-label="Phân trang">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${pageNum == 0 ? 'disabled' : ''}">
+                            <a class="page-link"
+                               th:href="@{/app/home(page=${pageNum-1}, q=${param.q}, tagId=${param.tagId})}">
+                                <i class="fa-solid fa-chevron-left me-1"></i>Trước
+                            </a>
+                        </li>
+                        <li class="page-item disabled mx-2">
+                            <span class="page-link bg-white fw-bold text-success">
+                                <span th:text="${pageNum + 1}"></span> / <span th:text="${totalPages}"></span>
+                            </span>
+                        </li>
+                        <li class="page-item" th:classappend="${pageNum >= totalPages-1 ? 'disabled' : ''}">
+                            <a class="page-link"
+                               th:href="@{/app/home(page=${pageNum+1}, q=${param.q}, tagId=${param.tagId})}">
+                                Sau<i class="fa-solid fa-chevron-right ms-1"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
         </div>
     </div>
-</div>
+    </div>
+</main>
+
+<a th:href="@{/app/recipes/new}" class="user-fab-add" title="Thêm công thức" aria-label="Thêm công thức mới">
+    <i class="fa-solid fa-plus"></i>
+</a>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

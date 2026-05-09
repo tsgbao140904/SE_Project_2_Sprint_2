@@ -1,217 +1,236 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:replace="~{fragments/user-navbar :: head('Công thức • Recipe Discovery')}">
     <meta charset="UTF-8">
-    <title th:text="${mode} == 'create' ? 'Thêm công thức' : 'Sửa công thức'"></title>
-
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <style>
-        body {
-            min-height: 100vh;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: system-ui, sans-serif;
-            background: radial-gradient(circle at top, #4caf50 0, #1f2933 45%, #0b1020 100%);
-        }
-
-        .recipe-form-card {
-            max-width: 720px;
-            width: 100%;
-            border-radius: 22px;
-            overflow: hidden;
-            box-shadow: 0 18px 45px rgba(0,0,0,0.55);
-            background: rgba(255,255,255,0.97);
-            backdrop-filter: blur(8px);
-        }
-
-        .recipe-form-header {
-            background: linear-gradient(90deg, #4caf50, #66bb6a);
-            color: #fff;
-            padding: 16px 22px;
-        }
-
-        .recipe-form-header h3 {
-            margin: 0;
-            font-weight: 700;
-        }
-
-        .recipe-form-header small {
-            opacity: .94;
-        }
-
-        .preview-img {
-            max-height: 180px;
-            object-fit: cover;
-            border-radius: 14px;
-        }
-
-        .form-section-title {
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: .08em;
-            color: #6b7280;
-            margin-bottom: 4px;
-        }
-
-        /* ✅ giúp textarea hiển thị xuống dòng dễ đọc hơn */
-        textarea.form-control {
-            white-space: pre-wrap;   /* giữ xuống dòng + tự xuống dòng khi dài */
-            line-height: 1.5;
-        }
-    </style>
+    <title>Công thức</title>
 </head>
 <body>
 
+<div th:replace="~{fragments/user-navbar :: navbar('home')}"></div>
+<main class="page-main">
+<div class="page-shell">
+<div class="container py-4">
 <div class="recipe-form-card">
-    <!-- HEADER -->
     <div class="recipe-form-header d-flex justify-content-between align-items-center">
         <div>
-            <h3>Recipe Discovery</h3>
-            <small th:text="${mode} == 'create' ? 'Thêm công thức mới' : 'Cập nhật công thức'">
-                Thêm công thức mới
-            </small>
+            <h3>
+                <i class="fa-solid fa-book-bookmark me-2" th:if="${mode == 'create'}"></i>
+                <i class="fa-solid fa-pen-to-square me-2" th:if="${mode != 'create'}"></i>
+                <span th:text="${mode == 'create'} ? 'Thêm công thức mới' : 'Cập nhật công thức'">Công thức</span>
+            </h3>
+            <small>Recipe Discovery</small>
         </div>
-
-        <a th:href="@{/app/home}" class="btn btn-sm btn-outline-light rounded-pill">
-            ← Quay lại
+        <a th:href="@{/app/home}" class="btn btn-sm btn-light rounded-pill px-3">
+            <i class="fa-solid fa-arrow-left me-1"></i>Quay lại
         </a>
     </div>
 
-    <!-- BODY -->
     <div class="p-4">
         <form th:object="${recipe}"
-              th:action="${mode} == 'create' ?
-                         @{/app/recipes/new} :
-                         @{/app/recipes/{id}/edit(id=${id})}"
+              th:action="${mode == 'create'} ? @{/app/recipes/new} : @{/app/recipes/{id}/edit(id=${id})}"
               method="post"
               enctype="multipart/form-data">
 
-            <!-- HÀNG 1: TÊN + DANH MỤC -->
+            <!-- ROW 1: NAME + TAGS -->
             <div class="row g-3 mb-3">
                 <div class="col-md-7">
-                    <label class="form-section-title">Thông tin chính</label>
-                    <div class="mb-2">
-                        <label class="form-label mb-1">Tên công thức</label>
-                        <input type="text" th:field="*{title}"
-                               class="form-control"
-                               placeholder="Ví dụ: Pasta Carbonara...">
-                    </div>
+                    <span class="recipe-form-section-label">Thông tin chính</span>
+                    <label class="form-label">Tên công thức <span class="text-danger">*</span></label>
+                    <input type="text" th:field="*{title}" class="form-control" required maxlength="200"
+                           placeholder="VD: Phở bò, Cơm tấm, Pasta Carbonara...">
                 </div>
-
                 <div class="col-md-5">
-                    <label class="form-section-title">&nbsp;</label>
-                    <div class="mb-2">
-                        <label class="form-label mb-1">Chế độ ăn</label>
-                        <select th:field="*{userCategoryId}" class="form-select">
-                            <option th:each="c : ${categories}"
-                                    th:value="${c.id}"
-                                    th:text="${c.name}">
-                            </option>
-                        </select>
-                    </div>
+                    <span class="recipe-form-section-label">&nbsp;</span>
+                    <label class="form-label">Khám phá ẩm thực</label>
+                    <select th:field="*{tagIds}" class="form-select" multiple size="5">
+                        <option th:each="c : ${allTags}"
+                                th:value="${c.id}"
+                                th:text="${c.name}"></option>
+                    </select>
+                    <small class="text-muted" th:if="${allTags == null or #lists.isEmpty(allTags)}">
+                        Chưa có tag hoạt động. Admin cần tạo tag trước.
+                    </small>
+                    <small class="text-muted" th:unless="${allTags == null or #lists.isEmpty(allTags)}">
+                        Giữ Ctrl để chọn nhiều tag.
+                    </small>
                 </div>
             </div>
 
-            <!-- HÀNG 2: NGUYÊN LIỆU & BƯỚC -->
+            <!-- ROW 2: INGREDIENTS + STEPS -->
             <div class="mb-3">
-                <label class="form-section-title">Nguyên liệu & Cách làm</label>
+                <span class="recipe-form-section-label">Nguyên liệu &amp; Cách làm</span>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label mb-1">Nguyên liệu</label>
-                        <textarea th:field="*{ingredients}" rows="6"
-                                  class="form-control"
-                                  placeholder="- 200g pasta
-- 2 quả trứng
-- 50g phô mai..."></textarea>
+                        <label class="form-label">
+                            <i class="fa-solid fa-list-ul me-1 text-success"></i>Nguyên liệu
+                        </label>
+                        <textarea th:field="*{ingredients}" rows="6" class="form-control recipe-form-textarea"
+                                  placeholder="- 200g pasta&#10;- 2 quả trứng&#10;- 50g phô mai..."></textarea>
                         <small class="text-muted">Mỗi dòng là 1 nguyên liệu.</small>
                     </div>
-
                     <div class="col-md-6">
-                        <label class="form-label mb-1">Các bước thực hiện</label>
-                        <textarea th:field="*{instructions}" rows="6"
-                                  class="form-control"
-                                  placeholder="1. Luộc pasta...
-2. Phi thơm bacon...
-3. Trộn sốt..."></textarea>
+                        <label class="form-label">
+                            <i class="fa-solid fa-list-ol me-1 text-success"></i>Các bước thực hiện
+                        </label>
+                        <textarea th:field="*{instructions}" rows="6" class="form-control recipe-form-textarea"
+                                  placeholder="1. Luộc pasta đến khi chín...&#10;2. Phi thơm bacon...&#10;3. Trộn sốt..."></textarea>
                         <small class="text-muted">Mỗi dòng là 1 bước.</small>
                     </div>
                 </div>
             </div>
 
-            <!-- HÀNG 3: CALO / THỜI GIAN -->
-            <div class="row g-3 mb-3">
-                <div class="col-md-4">
-                    <label class="form-section-title">Thông tin dinh dưỡng</label>
-                    <label class="form-label mb-1">Calo</label>
-                    <input type="number" th:field="*{calories}" class="form-control" placeholder="vd: 500">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-section-title">&nbsp;</label>
-                    <label class="form-label mb-1">Thời gian (phút)</label>
-                    <input type="number" th:field="*{cookingTime}" class="form-control" placeholder="vd: 30">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-section-title">&nbsp;</label>
-                    <label class="form-label mb-1">Khẩu phần (servings)</label>
-                    <input type="number" th:field="*{servings}" class="form-control" placeholder="vd: 2">
+            <!-- ROW 3: CALORIES + TIME + SERVINGS -->
+            <div class="mb-3">
+                <span class="recipe-form-section-label">Thông tin nấu nướng</span>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            <i class="fa-solid fa-fire text-danger me-1"></i>Calo
+                        </label>
+                        <input type="number" th:field="*{calories}" class="form-control" placeholder="VD: 500" min="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            <i class="fa-regular fa-clock text-success me-1"></i>Thời gian (phút)
+                        </label>
+                        <input type="number" th:field="*{cookingTime}" class="form-control" placeholder="VD: 30" min="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            <i class="fa-solid fa-people-group text-primary me-1"></i>Khẩu phần
+                        </label>
+                        <input type="number" th:field="*{servings}" class="form-control" placeholder="VD: 2" min="1">
+                    </div>
                 </div>
             </div>
 
-            <!-- HÀNG 4: HÌNH ẢNH -->
+            <!-- ROW 4: PROTEIN + CARB + FAT -->
             <div class="mb-3">
-                <label class="form-section-title">Hình ảnh</label>
+                <span class="recipe-form-section-label">Macros (g)</span>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            <i class="fa-solid fa-drumstick-bite text-warning me-1"></i>Protein (g)
+                        </label>
+                        <input type="number" step="0.01" th:field="*{protein}" class="form-control" placeholder="VD: 25.5" min="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            <i class="fa-solid fa-bread-slice text-warning me-1"></i>Carb (g)
+                        </label>
+                        <input type="number" step="0.01" th:field="*{carb}" class="form-control" placeholder="VD: 40.0" min="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            <i class="fa-solid fa-droplet text-info me-1"></i>Fat (g)
+                        </label>
+                        <input type="number" step="0.01" th:field="*{fat}" class="form-control" placeholder="VD: 12.3" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 5: IMAGE -->
+            <div class="mb-4">
+                <span class="recipe-form-section-label">Hình ảnh món ăn</span>
                 <div class="row g-3">
                     <div class="col-md-7">
-                        <label class="form-label mb-1">URL hình ảnh (tùy chọn)</label>
+                        <label class="form-label">
+                            <i class="fa-solid fa-link me-1 text-primary"></i>URL hình ảnh
+                        </label>
                         <input type="text" th:field="*{imageUrl}" class="form-control"
+                               id="recipeImageUrl"
                                placeholder="https://...">
-                        <small class="text-muted">
-                            Bạn có thể dán link hình ảnh từ internet.
-                        </small>
+                        <small class="text-muted">Dán đường dẫn ảnh từ internet (Unsplash, Pinterest…).</small>
 
-                        <div class="mt-3">
-                            <label class="form-label mb-1">Hoặc chọn ảnh từ máy</label>
-                            <input type="file" th:field="*{imageFile}"
-                                   class="form-control" accept="image/*">
-                            <small class="text-muted">
-                                Nếu chọn ảnh từ máy, hệ thống sẽ tự lưu file lên server.
-                            </small>
-                        </div>
+                        <label class="form-label mt-3">
+                            <i class="fa-solid fa-cloud-arrow-up me-1 text-success"></i>Hoặc tải ảnh từ máy
+                        </label>
+                        <input type="file" th:field="*{imageFile}" class="form-control"
+                               id="recipeImageFile" accept="image/*">
+                        <small class="text-muted">Hỗ trợ JPG/PNG/WebP, tối đa 5MB.</small>
                     </div>
 
-                    <!-- PREVIEW -->
-                    <div class="col-md-5" th:if="${recipe.imageUrl != null}">
-                        <label class="form-label mb-1">Xem trước</label>
-                        <div class="border rounded-4 p-2 bg-light">
-                            <img th:src="${recipe.imageUrl}"
-                                 alt="preview" class="img-fluid preview-img">
+                    <div class="col-md-5">
+                        <label class="form-label">Xem trước</label>
+                        <div class="border rounded-3 p-2 bg-light position-relative" id="previewBox">
+                            <img id="previewImg"
+                                 th:src="${recipe.imageUrl != null and !#strings.isEmpty(recipe.imageUrl)} ? ${recipe.imageUrl} : ''"
+                                 alt="preview" class="recipe-form-preview-img"
+                                 th:style="${recipe.imageUrl != null and !#strings.isEmpty(recipe.imageUrl)} ? 'display:block' : 'display:none'">
+                            <div id="previewPlaceholder"
+                                 class="text-center text-muted py-4 small"
+                                 th:style="${recipe.imageUrl != null and !#strings.isEmpty(recipe.imageUrl)} ? 'display:none' : 'display:block'">
+                                <i class="fa-regular fa-image fs-2 d-block mb-2 opacity-50"></i>
+                                Ảnh xem trước sẽ hiển thị ở đây
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- BUTTONS -->
-            <div class="d-flex justify-content-between pt-2">
+            <div class="d-flex justify-content-between gap-2 pt-3 border-top form-actions-sticky">
                 <a th:href="@{/app/home}" class="btn btn-outline-secondary rounded-pill px-4">
-                    ← Hủy / Quay lại
+                    <i class="fa-solid fa-xmark me-1"></i>Hủy
                 </a>
-
-                <button class="btn btn-success rounded-pill px-4"
-                        type="submit"
-                        th:text="${mode} == 'create' ? 'Thêm công thức' : 'Lưu thay đổi'">
-                    Thêm công thức
+                <button class="btn btn-success rounded-pill px-5" type="submit">
+                    <i class="fa-solid fa-check me-1"></i>
+                    <span th:text="${mode == 'create'} ? 'Thêm công thức' : 'Lưu thay đổi'">Lưu</span>
                 </button>
             </div>
 
         </form>
     </div>
 </div>
+</div>
+</div>
+</main>
 
+<div th:replace="~{fragments/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const urlInput = document.getElementById('recipeImageUrl');
+        const fileInput = document.getElementById('recipeImageFile');
+        const img = document.getElementById('previewImg');
+        const ph  = document.getElementById('previewPlaceholder');
+        if (!img || !ph) return;
+
+        function showPreview(src) {
+            if (!src) {
+                img.style.display = 'none';
+                ph.style.display = 'block';
+                return;
+            }
+            img.src = src;
+            img.style.display = 'block';
+            ph.style.display = 'none';
+        }
+
+        if (urlInput) {
+            urlInput.addEventListener('input', () => showPreview(urlInput.value.trim()));
+        }
+        if (fileInput) {
+            fileInput.addEventListener('change', (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                if (f.size > 5 * 1024 * 1024) {
+                    alert('Ảnh quá lớn! Vui lòng chọn ảnh dưới 5MB.');
+                    fileInput.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => showPreview(ev.target.result);
+                reader.readAsDataURL(f);
+            });
+        }
+
+        img.onerror = () => {
+            img.style.display = 'none';
+            ph.style.display = 'block';
+            ph.innerHTML = '<i class="fa-solid fa-triangle-exclamation fs-2 d-block mb-2 text-warning"></i>Không tải được ảnh từ URL này';
+        };
+    })();
+</script>
 </body>
 </html>

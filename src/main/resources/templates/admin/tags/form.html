@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-navbar :: adminHead('Tạo / Sửa Tag')}"></head>
+<body>
+
+<div th:replace="~{fragments/admin-navbar :: adminNav('tags', ${pendingReports})}"></div>
+
+<style>
+  .form-card {
+    background:var(--card);
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    padding:40px;
+    width:100%;
+    max-width:500px;
+    margin:0 auto;
+  }
+  .form-title { font-size:20px; font-weight:800; margin-bottom:24px; letter-spacing:-.3px; }
+  .fl { font-size:12.5px; font-weight:600; color:#374151; margin-bottom:6px; display:block; }
+  .fi { width:100%; border:1.5px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13.5px; font-family:inherit; color:var(--text-1); background:var(--card); transition:var(--tr); outline:none; }
+  .fi:focus { border-color:var(--accent-dark); box-shadow:0 0 0 3px rgba(99,102,241,.12); }
+  .btn-submit { background:linear-gradient(135deg,var(--accent-dark),var(--accent)); color:#fff; border:none; border-radius:10px; padding:12px; font-weight:700; font-size:14px; width:100%; transition:.2s; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .btn-submit:hover { filter:brightness(1.08); }
+  .color-preview { width:40px; height:40px; border-radius:10px; border:2px solid var(--border); }
+</style>
+
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <div class="page-title" th:text="${mode == 'edit'} ? 'Sửa Tag' : 'Tạo Tag Mới'">Tạo Tag Mới</div>
+      <div class="page-sub">Quản lý nhãn gắn vào công thức cộng đồng</div>
+    </div>
+    <a href="/admin/tags"
+       style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;background:#f1f5f9;color:#64748b;border:1px solid var(--border);">
+      <i class="fa-solid fa-arrow-left"></i>Danh sách tags
+    </a>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title" th:text="${mode == 'edit'} ? 'Sửa Tag' : 'Tạo Tag Mới'">Tạo Tag Mới</div>
+
+    <form th:action="${mode == 'edit'} ? @{'/admin/tags/' + ${tag.id} + '/edit'} : @{/admin/tags/create}"
+          method="post">
+      <div class="mb-3">
+        <label class="fl">Tên tag</label>
+        <input type="text" name="name" class="fi" th:value="${tag.name}"
+               placeholder="VD: Món Việt" required maxlength="100">
+      </div>
+      <div class="mb-4">
+        <label class="fl">Màu hiển thị</label>
+        <div class="d-flex align-items-center gap-3">
+          <input type="color" name="colorCode" id="colorInput"
+                 th:value="${tag.colorCode} ?: '#667eea'"
+                 style="width:50px;height:40px;border:none;cursor:pointer;border-radius:8px;">
+          <div class="color-preview" id="colorPreview"
+               th:style="'background:' + (${tag.colorCode} ?: '#667eea')"></div>
+          <span style="font-size:12px;color:var(--text-3);" id="colorHex"
+                th:text="${tag.colorCode} ?: '#667eea'">#667eea</span>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit">
+        <i th:class="${mode == 'edit'} ? 'fa-solid fa-floppy-disk' : 'fa-solid fa-plus'"></i>
+        <span th:text="${mode == 'edit'} ? 'Cập nhật' : 'Tạo tag'">Tạo tag</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('colorInput').addEventListener('input', function(e) {
+    document.getElementById('colorPreview').style.background = e.target.value;
+    document.getElementById('colorHex').textContent = e.target.value;
+  });
+</script>
+<div th:replace="~{fragments/admin-navbar :: adminClockScript}"></div>
+</body>
+</html>

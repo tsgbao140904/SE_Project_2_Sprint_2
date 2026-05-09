@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/user-navbar :: head('Bộ sưu tập • Recipe Discovery')}">
+  <meta charset="UTF-8">
+  <title>Bộ sưu tập</title>
+</head>
+<style>
+    .form-card {
+      background: #fff;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--gray-200);
+      padding: 36px;
+      max-width: 560px;
+    }
+    .form-card-icon {
+      width: 60px; height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--green-100), var(--green-200));
+      color: var(--green-700);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+</style>
+<body>
+
+<div th:replace="~{fragments/user-navbar :: navbar('collections')}"></div>
+
+<main class="page-main">
+  <div class="page-shell">
+  <div class="container py-4 d-flex justify-content-center">
+    <div class="form-card w-100">
+      <div class="text-center mb-4">
+        <div class="form-card-icon mb-3">
+          <i th:class="${mode == 'edit'} ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-bookmark'"></i>
+        </div>
+        <h2 class="page-title fs-3" th:text="${mode == 'edit'} ? 'Sửa bộ sưu tập' : 'Tạo bộ sưu tập mới'">Tạo mới</h2>
+        <div class="page-subtitle">Tổ chức công thức theo chủ đề bạn yêu thích</div>
+      </div>
+
+      <form th:action="${mode == 'edit'} ? @{'/app/collections/' + ${collection.id} + '/edit'} : @{/app/collections/new}"
+            method="post">
+        <div class="mb-3">
+          <label class="form-label">
+            <i class="fa-solid fa-pen text-success me-1"></i>Tên bộ sưu tập
+          </label>
+          <input type="text" name="name" class="form-control"
+                 th:value="${collection?.name}" required maxlength="100"
+                 placeholder="VD: Món ăn sáng yêu thích, Healthy Meal...">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">
+            <i class="fa-solid fa-align-left text-success me-1"></i>Mô tả
+          </label>
+          <textarea name="description" class="form-control" rows="3"
+                    th:text="${collection?.description}"
+                    placeholder="Mô tả ngắn về bộ sưu tập này..."></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">
+            <i class="fa-solid fa-shield-halved text-success me-1"></i>Quyền riêng tư
+          </label>
+          <select name="visibility" class="form-select">
+            <option value="PRIVATE" th:selected="${collection?.visibility == 'PRIVATE'}">🔒 Riêng tư</option>
+            <option value="PUBLIC"  th:selected="${collection?.visibility == 'PUBLIC'}">🌍 Công khai</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold">
+          <i class="fa-solid fa-check me-1"></i>
+          <span th:text="${mode == 'edit'} ? 'Cập nhật bộ sưu tập' : 'Tạo bộ sưu tập'">Tạo</span>
+        </button>
+        <a th:href="@{/app/collections}" class="btn btn-link w-100 text-center mt-2 text-muted">
+          <i class="fa-solid fa-arrow-left me-1"></i>Quay lại danh sách
+        </a>
+      </form>
+    </div>
+  </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

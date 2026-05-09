@@ -76,6 +76,7 @@ public class MealPlanService {
                 itemRepo.delete(item); // xóa nếu bỏ trống
             } else {
                 item.setRecipe(recipe);
+                snapshotNutrition(item, recipe);
                 itemRepo.save(item);
             }
         } else {
@@ -85,9 +86,22 @@ public class MealPlanService {
                 item.setDayOfWeek(dayOfWeek);
                 item.setMealType(mealType);
                 item.setRecipe(recipe);
+                snapshotNutrition(item, recipe);
                 itemRepo.save(item);
             }
         }
+    }
+
+    /**
+     * Snapshot nutrition data from recipe vào meal plan item
+     */
+    private void snapshotNutrition(MealPlanItem item, Recipe recipe) {
+        item.setSnapshotCalories(recipe.getCalories());
+        item.setSnapshotProtein(recipe.getProtein());
+        item.setSnapshotCarb(recipe.getCarb());
+        item.setSnapshotFat(recipe.getFat());
+        item.setSnapshotServings(recipe.getServings());
+        if (item.getQuantity() == null) item.setQuantity(1);
     }
 
     /**

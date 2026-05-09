@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/user-navbar :: head('Theo dõi dinh dưỡng • Recipe Discovery')}">
+  <meta charset="UTF-8">
+  <title>Theo dõi dinh dưỡng</title>
+</head>
+<style>
+    .stat-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-xs);
+      padding: 22px;
+      text-align: center;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+    .stat-icon {
+        width: 44px; height: 44px; border-radius: 12px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 18px; margin-bottom: 8px;
+    }
+    .stat-val { font-size: 30px; font-weight: 800; line-height: 1; }
+    .stat-lbl { font-size: 11.5px; color: var(--gray-400); text-transform: uppercase; font-weight: 700; margin-top: 6px; letter-spacing: .06em; }
+    .chart-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-xs);
+      padding: 22px;
+    }
+    .chart-wrap { position: relative; height: 260px; }
+</style>
+<body>
+
+<div th:replace="~{fragments/user-navbar :: navbar('nutrition')}"></div>
+
+<main class="page-main">
+  <div class="page-shell">
+  <div class="container py-4">
+
+    <div class="page-header">
+      <div class="d-flex align-items-center">
+        <span class="page-icon-bg"><i class="fa-solid fa-chart-line"></i></span>
+        <div>
+          <h1 class="page-title">Theo dõi dinh dưỡng</h1>
+          <div class="page-subtitle">Dữ liệu tự động tính từ kế hoạch bữa ăn của bạn</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a th:href="@{/app/meal-plan}" class="btn btn-outline-success rounded-pill px-4">
+          <i class="fa-regular fa-calendar-days me-1"></i>Kế hoạch bữa ăn
+        </a>
+        <a th:href="@{/app/nutrition-calculator}" class="btn btn-success rounded-pill px-4">
+          <i class="fa-solid fa-calculator me-1"></i>Tính nhu cầu calo
+        </a>
+      </div>
+    </div>
+
+    <!-- Weekly summary stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef2f2;color:#ef4444"><i class="fa-solid fa-fire"></i></div>
+          <div class="stat-val" id="totalCal" style="color:#ef4444">–</div>
+          <div class="stat-lbl">Tổng Calo</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#eff6ff;color:#3b82f6"><i class="fa-solid fa-drumstick-bite"></i></div>
+          <div class="stat-val" id="totalProt" style="color:#3b82f6">–</div>
+          <div class="stat-lbl">Protein (g)</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fffbeb;color:#f59e0b"><i class="fa-solid fa-bread-slice"></i></div>
+          <div class="stat-val" id="totalCarb" style="color:#f59e0b">–</div>
+          <div class="stat-lbl">Carb (g)</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#faf5ff;color:#8b5cf6"><i class="fa-solid fa-droplet"></i></div>
+          <div class="stat-val" id="totalFat" style="color:#8b5cf6">–</div>
+          <div class="stat-lbl">Fat (g)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="chart-card">
+          <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-column text-danger me-2"></i>Calo theo ngày</h6>
+          <div class="chart-wrap"><canvas id="calChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="chart-card">
+          <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie text-success me-2"></i>Tỉ lệ dinh dưỡng</h6>
+          <div class="chart-wrap"><canvas id="macroChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card mb-4">
+      <h6 class="fw-bold mb-3">
+        <i class="fa-solid fa-chart-bar text-primary me-2"></i>Chi tiết Protein / Carb / Fat theo ngày
+      </h6>
+      <div class="chart-wrap"><canvas id="macroBarChart"></canvas></div>
+    </div>
+
+    <div id="emptyMsg" class="d-none">
+      <div class="empty-state">
+        <i class="fa-solid fa-chart-pie"></i>
+        <p>Chưa có dữ liệu dinh dưỡng</p>
+        <small>Hãy thêm công thức vào kế hoạch bữa ăn để theo dõi dinh dưỡng!</small>
+        <div class="mt-3">
+          <a th:href="@{/app/meal-plan}" class="btn btn-success rounded-pill px-4">
+            <i class="fa-regular fa-calendar-days me-1"></i>Đi tới Kế hoạch bữa ăn
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+  fetch('/app/api/nutrition/weekly')
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { document.getElementById('emptyMsg').classList.remove('d-none'); return; }
+
+      const days  = data.days     || ['T2','T3','T4','T5','T6','T7','CN'];
+      const cals  = data.calories || [0,0,0,0,0,0,0];
+      const prots = (data.protein || []).map(v => parseFloat(v) || 0);
+      const carbs = (data.carb    || []).map(v => parseFloat(v) || 0);
+      const fats  = (data.fat     || []).map(v => parseFloat(v) || 0);
+
+      document.getElementById('totalCal').textContent  = data.weekTotalCalories || 0;
+      document.getElementById('totalProt').textContent = parseFloat(data.weekTotalProtein || 0).toFixed(1);
+      document.getElementById('totalCarb').textContent = parseFloat(data.weekTotalCarb    || 0).toFixed(1);
+      document.getElementById('totalFat').textContent  = parseFloat(data.weekTotalFat     || 0).toFixed(1);
+
+      if (cals.every(c => c === 0)) { document.getElementById('emptyMsg').classList.remove('d-none'); }
+
+      Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+
+      new Chart(document.getElementById('calChart'), {
+        type: 'bar',
+        data: { labels: days, datasets: [{ label: 'Calo', data: cals,
+          backgroundColor: 'rgba(239,68,68,.7)', borderRadius: 8, borderSkipped: false }] },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+      });
+
+      const totalP = prots.reduce((a,b) => a+b, 0);
+      const totalC = carbs.reduce((a,b) => a+b, 0);
+      const totalF = fats.reduce((a,b)  => a+b, 0);
+
+      new Chart(document.getElementById('macroChart'), {
+        type: 'doughnut',
+        data: { labels: ['Protein','Carb','Fat'],
+          datasets: [{ data: [totalP, totalC, totalF],
+            backgroundColor: ['#3b82f6','#f59e0b','#8b5cf6'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
+      });
+
+      new Chart(document.getElementById('macroBarChart'), {
+        type: 'bar',
+        data: { labels: days, datasets: [
+          { label: 'Protein (g)', data: prots, backgroundColor: '#3b82f6', borderRadius: 4 },
+          { label: 'Carb (g)',    data: carbs, backgroundColor: '#f59e0b', borderRadius: 4 },
+          { label: 'Fat (g)',     data: fats,  backgroundColor: '#8b5cf6', borderRadius: 4 }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+      });
+    })
+    .catch(() => { document.getElementById('emptyMsg').classList.remove('d-none'); });
+</script>
+</body>
+</html>

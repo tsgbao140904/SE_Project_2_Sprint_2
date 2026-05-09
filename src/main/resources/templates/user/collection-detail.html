@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/user-navbar :: head(${collection.name} + ' • Recipe Discovery')}">
+  <meta charset="UTF-8">
+  <title th:text="${collection.name} + ' • Recipe Discovery'">Collection</title>
+</head>
+<style>
+    .recipe-mini {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      transition: all .2s;
+      border: 1px solid var(--gray-200);
+    }
+    .recipe-mini:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--green-300); }
+    .recipe-mini img { width: 100%; height: 140px; object-fit: cover; }
+    .recipe-mini-body { padding: 12px; }
+    .recipe-mini-title { font-size: 14px; font-weight: 700; color: var(--gray-900); line-height: 1.35; }
+    .share-link-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 13px;
+      word-break: break-all;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .coll-header {
+      background: linear-gradient(135deg, var(--green-100), var(--green-50));
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      border: 1px solid var(--green-200);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .coll-header::before {
+      content: '';
+      position: absolute;
+      inset: -50% -10% auto auto;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(34,197,94,.18) 0, transparent 70%);
+      pointer-events: none;
+    }
+    .coll-header h2 { color: var(--green-800); }
+    .coll-header .coll-desc { color: var(--gray-700); }
+    .coll-header .coll-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: #fff;
+      color: var(--green-700);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 6px 16px rgba(22,163,74,.18);
+      flex-shrink: 0;
+    }
+    .coll-header .vis-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: #fff;
+      box-shadow: var(--shadow-xs);
+    }
+    .coll-header .vis-public  { color: #059669; }
+    .coll-header .vis-shared  { color: #2563eb; }
+    .coll-header .vis-private { color: #dc2626; }
+</style>
+<body>
+
+<!-- Navbar chỉ hiện khi không phải shared view -->
+<div th:unless="${isShared}" th:replace="~{fragments/user-navbar :: navbar('collections')}"></div>
+
+<!-- Navbar đơn giản cho shared view -->
+<nav th:if="${isShared}" class="navbar navbar-expand-lg navbar-app sticky-top">
+  <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" th:href="@{/app/home}">
+      <i class="fa-solid fa-utensils me-2"></i>
+      <span>Recipe Discovery</span>
+    </a>
+    <span class="badge bg-light text-success fw-bold px-3 py-2 rounded-pill">
+      <i class="fa-solid fa-share-from-square me-1"></i>Bộ sưu tập được chia sẻ
+    </span>
+  </div>
+</nav>
+
+<main class="page-main">
+  <div class="page-shell">
+  <div class="container py-4">
+
+      <!-- Collection header -->
+      <div class="coll-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 position-relative">
+          <div class="d-flex align-items-start gap-3 flex-grow-1">
+            <span class="coll-icon"><i class="fa-solid fa-bookmark"></i></span>
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                <h2 class="fw-bold mb-0" th:text="${collection.name}">Collection</h2>
+                <span class="vis-badge"
+                      th:classappend="${collection.visibility == 'PUBLIC'} ? 'vis-public' : (${collection.visibility == 'SHARED'} ? 'vis-shared' : 'vis-private')">
+                  <i th:class="${collection.visibility == 'PUBLIC'} ? 'fa-solid fa-globe' : (${collection.visibility == 'SHARED'} ? 'fa-solid fa-link' : 'fa-solid fa-lock')"></i>
+                  <span th:text="${collection.visibility == 'PUBLIC'} ? 'Công khai' : (${collection.visibility == 'SHARED'} ? 'Chia sẻ' : 'Riêng tư')">Private</span>
+                </span>
+              </div>
+              <p class="coll-desc mb-0"
+                 th:text="${collection.description != null and !#strings.isEmpty(collection.description)} ? ${collection.description} : 'Bộ sưu tập này chưa có mô tả'"></p>
+              <div class="text-muted small mt-2">
+                <i class="fa-solid fa-book-bookmark me-1 text-success"></i>
+                <span th:text="${#lists.size(items)} + ' công thức'">0 công thức</span>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap" th:unless="${isShared}">
+            <a th:href="@{'/app/collections/' + ${collection.id} + '/edit'}"
+               class="btn btn-outline-success btn-sm rounded-pill px-3">
+              <i class="fa-solid fa-pen me-1"></i>Sửa
+            </a>
+            <form th:action="@{'/app/collections/' + ${collection.id} + '/share'}" method="post" class="m-0">
+              <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-share-nodes me-1"></i>Chia sẻ link
+              </button>
+            </form>
+            <form th:action="@{'/app/collections/' + ${collection.id} + '/delete'}" method="post" class="m-0"
+                  onsubmit="return confirm('Xóa bộ sưu tập này? Các công thức bên trong sẽ không bị xóa.')">
+              <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-trash me-1"></i>Xóa
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <i class="fa-solid fa-circle-check me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div th:if="${shareLink}" class="share-link-box mb-4">
+        <i class="fa-solid fa-link text-primary"></i>
+        <div class="flex-grow-1">
+          <div class="fw-semibold text-dark mb-1">Link chia sẻ bộ sưu tập</div>
+          <span th:text="${shareLink}" id="shareUrl" class="text-muted"></span>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" id="copyShareBtn">
+          <i class="fa-solid fa-clipboard me-1"></i>Copy link
+        </button>
+      </div>
+
+      <!-- Add recipe form -->
+      <div th:unless="${isShared}" class="mb-4">
+        <div class="content-card">
+          <h6 class="fw-bold mb-3">
+            <i class="fa-solid fa-circle-plus me-2 text-success"></i>Thêm công thức vào bộ sưu tập
+          </h6>
+          <form th:action="@{'/app/collections/' + ${collection.id} + '/recipes/add'}" method="post"
+                class="d-flex gap-2 align-items-end flex-wrap">
+            <div class="flex-grow-1" style="min-width:200px">
+              <select name="recipeId" class="form-select" required>
+                <option value="">-- Chọn công thức --</option>
+                <option th:each="r : ${userRecipes}" th:value="${r.id}" th:text="${r.title}">Recipe</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-success rounded-pill px-4">
+              <i class="fa-solid fa-plus me-1"></i>Thêm vào
+            </button>
+          </form>
+          <div th:if="${#lists.isEmpty(userRecipes)}" class="text-muted small mt-2">
+            <i class="fa-solid fa-circle-info me-1"></i>Bạn chưa có công thức nào.
+            <a th:href="@{/app/recipes/new}" class="text-success fw-semibold ms-1">Tạo công thức đầu tiên</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recipe grid -->
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-3" th:each="cr : ${items}">
+          <div class="recipe-mini">
+            <img th:src="${cr.recipe?.imageUrl} ?: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=140&fit=crop'"
+                 alt="recipe" loading="lazy">
+            <div class="recipe-mini-body">
+              <div class="recipe-mini-title" th:text="${cr.recipe?.title} ?: '(Đã xóa)'">Recipe</div>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-muted" th:if="${cr.recipe?.calories != null}">
+                  <i class="fa-solid fa-fire text-danger me-1"></i>
+                  <span th:text="${cr.recipe.calories} + ' calo'"></span>
+                </small>
+                <form th:unless="${isShared}"
+                      th:action="@{'/app/collections/' + ${collection.id} + '/recipes/' + ${cr.recipeId} + '/remove'}"
+                      method="post">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" style="font-size:11px"
+                          onclick="return confirm('Xóa công thức khỏi bộ sưu tập?')">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div th:if="${#lists.isEmpty(items)}" class="col-12">
+          <div class="empty-state">
+            <i class="fa-solid fa-folder-open"></i>
+            <p>Chưa có công thức nào trong bộ sưu tập</p>
+            <small th:unless="${isShared}">Thêm công thức bằng form bên trên nhé!</small>
+            <small th:if="${isShared}">Chủ bộ sưu tập chưa thêm công thức nào.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4" th:unless="${isShared}">
+        <a th:href="@{/app/collections}" class="btn btn-outline-secondary rounded-pill px-4">
+          <i class="fa-solid fa-arrow-left me-1"></i>Quay lại danh sách
+        </a>
+      </div>
+  </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    var btn = document.getElementById('copyShareBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var el = document.getElementById('shareUrl');
+      if (!el) return;
+      var text = el.textContent.trim();
+      navigator.clipboard.writeText(text).then(function () {
+        btn.innerHTML = '<i class="fa-solid fa-check me-1"></i>Đã copy';
+      });
+    });
+  })();
+</script>
+</body>
+</html>

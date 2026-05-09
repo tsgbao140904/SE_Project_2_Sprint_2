@@ -1,7 +1,7 @@
 package com.example.recipediscovery.controller.user;
 
 import com.example.recipediscovery.dto.SessionUser;
-import com.example.recipediscovery.model.UserCategory;
+import com.example.recipediscovery.service.TagService;
 import com.example.recipediscovery.service.UserCategoryService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.*;
 public class UserCategoryController {
 
     private final UserCategoryService userCategoryService;
+    private final TagService tagService;
 
-    public UserCategoryController(UserCategoryService userCategoryService) {
+    public UserCategoryController(UserCategoryService userCategoryService, TagService tagService) {
         this.userCategoryService = userCategoryService;
+        this.tagService = tagService;
     }
 
     // 1) LIST PAGE
@@ -24,8 +26,7 @@ public class UserCategoryController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
 
-        model.addAttribute("categories",
-                userCategoryService.getByUser(su.getId()));
+        model.addAttribute("categories", tagService.getActiveTags());
 
         return "user/category-manage";
     }
@@ -34,11 +35,7 @@ public class UserCategoryController {
     @GetMapping("/create")
     public String createForm(Model model) {
 
-        UserCategory empty = new UserCategory();
-        model.addAttribute("category", empty);
-        model.addAttribute("mode", "create");
-
-        return "user/category-form";
+        return "redirect:/app/categories";
     }
 
     // 3) HANDLE CREATE
@@ -49,8 +46,6 @@ public class UserCategoryController {
                          HttpSession session) {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
-
-        userCategoryService.create(su.getId(), name, icon, color);
 
         return "redirect:/app/categories";
     }
@@ -63,12 +58,7 @@ public class UserCategoryController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
 
-        UserCategory cat = userCategoryService.getByIdAndUser(su.getId(), id);
-
-        model.addAttribute("category", cat);
-        model.addAttribute("mode", "edit");
-
-        return "user/category-form";
+        return "redirect:/app/categories";
     }
 
     // 5) HANDLE UPDATE
@@ -81,8 +71,6 @@ public class UserCategoryController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
 
-        userCategoryService.update(su.getId(), id, name, icon, color);
-
         return "redirect:/app/categories";
     }
 
@@ -91,8 +79,6 @@ public class UserCategoryController {
     public String delete(@PathVariable Long id, HttpSession session) {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
-
-        userCategoryService.delete(su.getId(), id);
 
         return "redirect:/app/categories";
     }

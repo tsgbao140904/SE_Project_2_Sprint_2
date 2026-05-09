@@ -29,6 +29,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // Lọc theo role (ADMIN/USER)
     Page<User> findByRole(String role, Pageable pageable);
 
+    Page<User> findByStatusOrderByCreatedAtDesc(String status, Pageable pageable);
+
+    long countByStatus(String status);
+
     // Danh sách sắp xếp theo createdAt DESC
     Page<User> findAllByOrderByCreatedAtDesc(Pageable pageable);
 }

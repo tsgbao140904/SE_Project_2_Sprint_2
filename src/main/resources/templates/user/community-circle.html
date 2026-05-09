@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/user-navbar :: head('Vòng Bếp • Recipe Discovery')}">
+    <meta charset="UTF-8">
+    <title>Vòng Bếp</title>
+</head>
+<body>
+<div th:replace="~{fragments/user-navbar :: navbar('community')}"></div>
+
+<style>
+    .circle-hero {
+        min-height: 260px;
+        border-radius: 16px;
+        overflow: hidden;
+        padding: 28px;
+        color: #fff;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        background:
+            linear-gradient(90deg, rgba(7,17,15,.84), rgba(7,17,15,.22)),
+            var(--circle-banner, url('https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=1400&auto=format&fit=crop&q=80')) center/cover;
+        box-shadow: 0 22px 56px rgba(15,23,42,.18);
+        margin-bottom: 22px;
+    }
+    .circle-hero h1 { font-size: 36px; line-height: 1.08; margin: 0; font-weight: 800; letter-spacing: 0; }
+    .circle-hero p { color: rgba(255,255,255,.82); margin: 10px 0 0; max-width: 640px; }
+    .circle-panel-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; margin-bottom: 20px; }
+    .member-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; }
+    .member-row:last-child { border-bottom: 0; }
+    .circle-feed-card { height: 100%; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid rgba(148,163,184,.24); box-shadow: 0 12px 30px rgba(15,23,42,.07); cursor: pointer; transition: transform .18s, box-shadow .18s; }
+    .circle-feed-card:hover { transform: translateY(-4px); box-shadow: 0 22px 46px rgba(15,23,42,.14); }
+    .circle-card-img { height: 210px; position: relative; overflow: hidden; }
+    .circle-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+    .circle-feed-card:hover .circle-card-img img { transform: scale(1.05); }
+    .privacy-pill { position:absolute; top:12px; left:12px; display:inline-flex; gap:6px; align-items:center; padding:7px 11px; border-radius:999px; background:rgba(15,23,42,.68); color:#fff; font-size:12px; font-weight:800; }
+    .circle-author { position:absolute; left:12px; right:12px; bottom:12px; color:#fff; display:flex; align-items:center; gap:8px; text-shadow:0 1px 8px rgba(0,0,0,.4); }
+    .circle-author img { width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.9); }
+    .circle-card-body { padding: 16px; }
+    .circle-title { font-size:17px; font-weight:850; color:#10201d; line-height:1.3; margin-bottom:8px; }
+    @media (max-width: 991.98px) { .circle-panel-grid { grid-template-columns: 1fr; } .circle-hero { flex-direction: column; align-items: flex-start; } }
+</style>
+
+<main class="page-main">
+    <div class="page-shell">
+        <div class="container py-4">
+            <section class="circle-hero"
+                     th:style="${circle.bannerImageUrl != null and !#strings.isEmpty(circle.bannerImageUrl)} ? '--circle-banner: url(' + ${circle.bannerImageUrl} + ')' : ''">
+                <div>
+                    <a class="btn btn-light btn-sm rounded-3 mb-3" th:href="@{/app/community}">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Vòng Bếp
+                    </a>
+                    <h1 th:text="${circle.name}">Tên Vòng Bếp</h1>
+                    <p th:text="${circle.description != null ? circle.description : 'Không gian riêng để chia sẻ công thức với nhóm thân thiết.'}">Mô tả</p>
+                </div>
+                <div class="text-lg-end">
+                    <div class="badge bg-light text-dark rounded-3 px-3 py-2 mb-2">
+                        <i class="fa-solid fa-utensils me-1"></i><span th:text="${totalRecipes}">0</span> công thức
+                    </div>
+                    <div th:if="${isOwner}" class="small text-white-50">
+                        Link mời: <span class="text-white" th:text="@{/app/community/invite/{token}(token=${circle.inviteToken})}">link</span>
+                    </div>
+                </div>
+            </section>
+
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i><span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="circle-panel-grid">
+                <div class="content-card">
+                    <form class="row g-2 align-items-end" th:action="@{/app/community/circles/{id}(id=${circle.id})}" method="get">
+                        <div class="col-md-7">
+                            <label class="form-label"><i class="fa-solid fa-magnifying-glass text-success me-1"></i>Tìm kiếm</label>
+                            <input type="search" name="q" class="form-control" list="circle-title-suggestions" th:value="${keyword}" placeholder="Chỉ tìm theo title">
+                            <datalist id="circle-title-suggestions">
+                                <option th:each="s : ${searchSuggestions}" th:value="${s}"></option>
+                            </datalist>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label"><i class="fa-solid fa-tags text-success me-1"></i>Tag</label>
+                            <select class="form-select" name="tagId">
+                                <option value="">Tất cả</option>
+                                <option th:each="t : ${allTags}" th:value="${t.id}" th:selected="${selectedTagId != null and selectedTagId == t.id}" th:text="${t.name}">Tag</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-success w-100 rounded-3" type="submit"><i class="fa-solid fa-filter me-1"></i>Lọc</button>
+                        </div>
+                    </form>
+                </div>
+
+                <aside class="content-card">
+                    <div class="section-title">Thành viên</div>
+                    <div th:each="m : ${members}" class="member-row">
+                        <div class="text-truncate">
+                            <div class="fw-bold small" th:text="${m.user != null ? m.user.fullName : 'Thành viên'}">Tên</div>
+                            <small class="text-muted" th:text="${m.role}">MEMBER</small>
+                        </div>
+                        <span class="badge bg-soft-success" th:text="${m.status}">ACTIVE</span>
+                    </div>
+                    <div th:if="${isOwner and pendingRequests != null and !#lists.isEmpty(pendingRequests)}" class="mt-3 pt-3 border-top">
+                        <div class="section-title">Chờ duyệt từ link mời</div>
+                        <form th:each="m : ${pendingRequests}" th:action="@{/app/community/circles/{cid}/requests/{mid}(cid=${circle.id}, mid=${m.id})}" method="post" class="d-flex gap-2 align-items-center mb-2">
+                            <span class="small flex-fill" th:text="${m.user != null ? m.user.email : 'User #' + m.userId}">email</span>
+                            <button name="action" value="approve" class="btn btn-success btn-sm rounded-3" type="submit">Duyệt</button>
+                            <button name="action" value="reject" class="btn btn-outline-secondary btn-sm rounded-3" type="submit">Từ chối</button>
+                        </form>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-sm-6 col-md-4 col-xl-3" th:each="r : ${recipes}" th:with="author=${recipeAuthors != null ? recipeAuthors[r.userId] : null}">
+                    <div class="circle-feed-card" role="link" tabindex="0"
+                         th:attr="data-href=@{/app/community/{id}(id=${r.id})}"
+                         onclick="window.location.href=this.dataset.href"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href=this.dataset.href}">
+                        <div class="circle-card-img">
+                            <img th:src="${r.imageUrl} ?: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&h=320&fit=crop'" alt="recipe" loading="lazy">
+                            <span class="privacy-pill"><i class="fa-solid fa-lock"></i>Trong group</span>
+                            <div class="circle-author">
+                                <img th:src="${author != null ? author.avatarUrl : 'https://ui-avatars.com/api/?name=User&background=22c55e&color=fff'}" alt="">
+                                <strong th:text="${author != null ? author.fullName : 'Người dùng'}">Người dùng</strong>
+                            </div>
+                        </div>
+                        <div class="circle-card-body">
+                            <div class="circle-title" th:text="${r.title}">Tên công thức</div>
+                            <div class="text-muted small preline-clamp" th:text="${r.ingredients}">Nguyên liệu</div>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <span class="meta-chip meta-chip-fire"><i class="fa-solid fa-fire"></i><span th:text="${(r.calories != null ? r.calories : 0)} + ' calo'">0</span></span>
+                                <span class="meta-chip meta-chip-time"><i class="fa-regular fa-clock"></i><span th:text="${(r.cookingTime != null ? r.cookingTime : 0)} + ' phút'">0</span></span>
+                                <span class="meta-chip" th:each="t : ${recipeTagMap != null ? recipeTagMap[r.id] : null}" th:style="'border-color:' + ${t.colorCode} + '; color:' + ${t.colorCode}" th:text="${t.name}">Tag</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(recipes)}" class="col-12">
+                    <div class="empty-state">
+                        <i class="fa-solid fa-utensils"></i>
+                        <p>Chưa có công thức trong Vòng Bếp này</p>
+                        <small>Chia sẻ công thức từ trang chi tiết công thức để món xuất hiện tại group riêng này.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5" th:if="${totalPages > 1}">
+                <a class="btn btn-outline-success rounded-3 me-2" th:classappend="${pageNum == 0 ? ' disabled' : ''}" th:href="@{/app/community/circles/{id}(id=${circle.id}, page=${pageNum-1}, q=${keyword}, tagId=${selectedTagId})}">Trước</a>
+                <span class="fw-bold text-success"><span th:text="${pageNum + 1}">1</span> / <span th:text="${totalPages}">1</span></span>
+                <a class="btn btn-outline-success rounded-3 ms-2" th:classappend="${pageNum >= totalPages-1 ? ' disabled' : ''}" th:href="@{/app/community/circles/{id}(id=${circle.id}, page=${pageNum+1}, q=${keyword}, tagId=${selectedTagId})}">Sau</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

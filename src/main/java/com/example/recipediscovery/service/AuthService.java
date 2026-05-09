@@ -22,6 +22,10 @@ public class AuthService {
                 .filter(u -> u.getPassword().equals(req.getPassword()))
                 .orElseThrow(() -> new IllegalArgumentException("Sai email hoặc mật khẩu"));
 
+        if (!"ACTIVE".equalsIgnoreCase(user.getStatus())) {
+            throw new IllegalArgumentException("Tài khoản của bạn đang bị khóa. Vui lòng liên hệ quản trị viên.");
+        }
+
         SessionUser su = new SessionUser();
         su.setId(user.getId());
         su.setFullName(user.getFullName());

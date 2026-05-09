@@ -21,7 +21,7 @@ spring:
     host: smtp.gmail.com
     port: 587
     username: thaibao9714@gmail.com
-    password: dhiopbbqyfdmoazw
+    password: srrkcjwsmeprtnlt
     properties:
       mail:
         smtp:

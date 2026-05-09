@@ -15,21 +15,25 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
     @Query("select r from Recipe r " +
             "where r.userId = :userId " +
             "and (:categoryId is null or r.userCategoryId = :categoryId) " +
-            "and (:kw = '' or r.title like %:kw% or r.ingredients like %:kw%) " +
+            "and (:kw = '' or lower(r.title) like lower(concat('%', :kw, '%'))) " +
             "order by r.createdAt desc")
     List<Recipe> searchUserRecipes(Long userId, Long categoryId, String kw);
 
-    List<Recipe> findByShareStatus(String shareStatus);
+    @Query("select distinct r from Recipe r " +
+            "where r.userId = :userId " +
+            "or r.id in (select rs.recipeId from RecipeShare rs where rs.targetUserId = :userId) " +
+            "or r.id in (" +
+            "   select rs.recipeId from RecipeShare rs " +
+            "   where rs.circleId in (" +
+            "       select m.circleId from KitchenCircleMember m where m.userId = :userId and m.status = 'ACTIVE'" +
+            "   )" +
+            ") " +
+            "order by r.updatedAt desc")
+    List<Recipe> findKitchenCircleFeed(@Param("userId") Long userId);
 
-    List<Recipe> findByShareStatusAndIsPublic(String shareStatus, Integer isPublic);
+    @Query("select distinct r from Recipe r " +
+            "where r.id in (select rs.recipeId from RecipeShare rs where rs.circleId = :circleId) " +
+            "order by r.updatedAt desc")
+    List<Recipe> findCircleFeed(@Param("circleId") Long circleId);
 
-    @Query(value = "SELECT * FROM recipes r " +
-            "WHERE r.share_status = 'APPROVED' " +
-            "AND r.is_public = 1 " +
-            "AND (:kw = '' OR LOWER(r.title) LIKE :kw OR LOWER(r.ingredients) LIKE :kw) " +
-            "ORDER BY r.created_at DESC", nativeQuery = true)
-    List<Recipe> searchCommunityRecipes(@Param("kw") String kw);
-
-    // NEW: dùng cho dashboard
-    long countByShareStatus(String shareStatus);
 }

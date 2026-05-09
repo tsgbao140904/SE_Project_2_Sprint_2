@@ -2,6 +2,7 @@
 package com.example.recipediscovery.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -26,6 +27,24 @@ public class MealPlanItem {
     @JoinColumn(name = "recipe_id")
     private Recipe recipe;      // có thể null
 
+    @Column(nullable = false)
+    private Integer quantity = 1;
+
+    @Column(name = "snapshot_calories")
+    private Integer snapshotCalories;
+
+    @Column(name = "snapshot_protein", precision = 8, scale = 2)
+    private BigDecimal snapshotProtein;
+
+    @Column(name = "snapshot_carb", precision = 8, scale = 2)
+    private BigDecimal snapshotCarb;
+
+    @Column(name = "snapshot_fat", precision = 8, scale = 2)
+    private BigDecimal snapshotFat;
+
+    @Column(name = "snapshot_servings")
+    private Integer snapshotServings;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -44,6 +63,24 @@ public class MealPlanItem {
 
     public Recipe getRecipe() { return recipe; }
     public void setRecipe(Recipe recipe) { this.recipe = recipe; }
+
+    public Integer getQuantity() { return quantity; }
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+
+    public Integer getSnapshotCalories() { return snapshotCalories; }
+    public void setSnapshotCalories(Integer snapshotCalories) { this.snapshotCalories = snapshotCalories; }
+
+    public BigDecimal getSnapshotProtein() { return snapshotProtein; }
+    public void setSnapshotProtein(BigDecimal snapshotProtein) { this.snapshotProtein = snapshotProtein; }
+
+    public BigDecimal getSnapshotCarb() { return snapshotCarb; }
+    public void setSnapshotCarb(BigDecimal snapshotCarb) { this.snapshotCarb = snapshotCarb; }
+
+    public BigDecimal getSnapshotFat() { return snapshotFat; }
+    public void setSnapshotFat(BigDecimal snapshotFat) { this.snapshotFat = snapshotFat; }
+
+    public Integer getSnapshotServings() { return snapshotServings; }
+    public void setSnapshotServings(Integer snapshotServings) { this.snapshotServings = snapshotServings; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

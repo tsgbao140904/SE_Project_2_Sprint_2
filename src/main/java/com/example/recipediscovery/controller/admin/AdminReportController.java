@@ -58,11 +58,8 @@ public class AdminReportController {
     public String detail(@PathVariable Long id, Model model) {
         Report report = reportService.getById(id);
 
-        // Lấy nội dung bị báo cáo để hiển thị
-        if ("RECIPE".equals(report.getTargetType())) {
-            recipeRepo.findById(report.getTargetId())
-                    .ifPresent(r -> model.addAttribute("targetRecipe", r));
-        } else if ("REVIEW".equals(report.getTargetType())) {
+        // Admin hiện chỉ xử lý báo cáo bình luận.
+        if ("REVIEW".equals(report.getTargetType())) {
             reviewRepo.findById(report.getTargetId())
                     .ifPresent(r -> model.addAttribute("targetReview", r));
         }
@@ -90,9 +87,7 @@ public class AdminReportController {
 
             // Nếu admin chọn xóa nội dung vi phạm
             if (deleteContent && "RESOLVED".equalsIgnoreCase(action)) {
-                if ("RECIPE".equals(report.getTargetType())) {
-                    recipeRepo.deleteById(report.getTargetId());
-                } else if ("REVIEW".equals(report.getTargetType())) {
+                if ("REVIEW".equals(report.getTargetType())) {
                     reviewService.deleteReview(report.getTargetId(), su.getId(), true);
                 }
             }

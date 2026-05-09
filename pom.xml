@@ -61,12 +61,6 @@
 			<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
 
-		<!-- Upload files (MultipartResolver) -->
-		<dependency>
-			<groupId>org.apache.tomcat.embed</groupId>
-			<artifactId>tomcat-embed-core</artifactId>
-		</dependency>
-
 		<!-- Lombok (Optional, nếu bạn không dùng thì xóa) -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
@@ -81,22 +75,10 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- Validation -->
-	<dependency>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-validation</artifactId>
-	</dependency>
-
 	<!-- Spring Mail for email notifications -->
 	<dependency>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-mail</artifactId>
-	</dependency>
-
-	<!-- Upload files (MultipartResolver) -->
-	<dependency>
-		<groupId>org.apache.tomcat.embed</groupId>
-		<artifactId>tomcat-embed-core</artifactId>
 	</dependency>
 
 	</dependencies>

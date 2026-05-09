@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  ============================================================================
+  ADMIN HEAD FRAGMENT
+  Usage: <head th:replace="~{fragments/admin-navbar :: adminHead('Page Title')}"></head>
+  ============================================================================
+-->
+<th:block th:fragment="adminHead(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' – RecipeAdmin'">RecipeAdmin</title>
+  <link rel="icon" th:href="${siteSettings != null and siteSettings.logoUrl != null and !#strings.isEmpty(siteSettings.logoUrl)} ? ${siteSettings.logoUrl} : @{/favicon.svg}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    /* ── TOKENS ──────────────────────────────────────────────── */
+    :root {
+      --nav-h:       64px;
+      --nav-bg:      #0f172a;
+      --nav-border:  rgba(255,255,255,.07);
+      --accent:      #818cf8;
+      --accent-dark: #6366f1;
+      --bg:          #f4f5fb;
+      --card:        #ffffff;
+      --border:      #e8eaf2;
+      --shadow:      0 1px 3px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.06);
+      --text-1:      #0f172a;
+      --text-2:      #5b6278;
+      --text-3:      #9ca3af;
+      --radius:      14px;
+      --green:       #10b981;
+      --amber:       #f59e0b;
+      --red:         #ef4444;
+      --blue:        #3b82f6;
+      --purple:      #a855f7;
+      --teal:        #14b8a6;
+      --tr:          .2s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text-1); font-size: 14px; min-height: 100vh; }
+
+    /* ── TOPNAV ──────────────────────────────────────────────── */
+    .topnav {
+      position: sticky; top: 0; z-index: 200;
+      height: var(--nav-h); background: var(--nav-bg);
+      display: flex; align-items: center; padding: 0 28px; gap: 0;
+      box-shadow: 0 1px 0 var(--nav-border), 0 4px 20px rgba(0,0,0,.25);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      margin-right: 36px; text-decoration: none; flex-shrink: 0;
+    }
+    .nav-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+    }
+    .nav-brand-text { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: -.3px; }
+    .nav-brand-sub  { font-size: 10.5px; color: #64748b; font-weight: 400; }
+
+    .nav-links { display: flex; align-items: center; gap: 2px; flex: 1; }
+    .nav-link-item {
+      display: flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border-radius: 9px;
+      color: #94a3b8; font-size: 13.5px; font-weight: 500;
+      text-decoration: none; transition: var(--tr); position: relative;
+    }
+    .nav-link-item i { font-size: 13px; }
+    .nav-link-item:hover { background: rgba(255,255,255,.08); color: #e2e8f0; }
+    .nav-link-item.active {
+      background: rgba(129,140,248,.15); color: var(--accent);
+    }
+    .nav-link-item.active::after {
+      content: ''; position: absolute; bottom: -1px; left: 14px; right: 14px;
+      height: 2px; background: var(--accent); border-radius: 2px 2px 0 0;
+    }
+    .nav-badge {
+      background: #ef4444; color: #fff; border-radius: 20px;
+      padding: 1px 7px; font-size: 10.5px; font-weight: 700;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .nav-clock { font-size: 12px; color: #64748b; font-weight: 500; }
+    .nav-sep { width: 1px; height: 20px; background: rgba(255,255,255,.1); }
+    .nav-admin {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 20px;
+      background: rgba(255,255,255,.07); cursor: default;
+    }
+    .nav-admin-av {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: #fff;
+    }
+    .nav-admin-name { font-size: 12.5px; font-weight: 600; color: #e2e8f0; }
+    .nav-logout {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px;
+      background: rgba(239,68,68,.1); color: #f87171;
+      font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: var(--tr);
+    }
+    .nav-logout:hover { background: rgba(239,68,68,.2); }
+
+    /* ── PAGE SHELL ──────────────────────────────────────────── */
+    .page-wrap { padding: 28px 32px; }
+    .page-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-title { font-size: 22px; font-weight: 800; letter-spacing: -.4px; }
+    .page-sub { font-size: 13px; color: var(--text-3); margin-top: 3px; }
+
+    /* ── SECTION CARD ────────────────────────────────────────── */
+    .sc {
+      background: var(--card); border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .sc-head {
+      padding: 16px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sc-title { font-size: 14px; font-weight: 700; }
+    .sc-sub   { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .sc-body  { padding: 20px 22px; }
+
+    /* ── TABLE ───────────────────────────────────────────────── */
+    .dt { width: 100%; border-collapse: collapse; }
+    .dt thead th {
+      font-size: 11px; font-weight: 700; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: .7px;
+      padding: 10px 16px; border-bottom: 1px solid var(--border); background: #fafbfc;
+    }
+    .dt tbody td {
+      padding: 12px 16px; border-bottom: 1px solid #f3f4f8;
+      font-size: 13.5px; vertical-align: middle;
+    }
+    .dt tbody tr:last-child td { border-bottom: none; }
+    .dt tbody tr:hover td     { background: #f7f8ff; }
+
+    /* ── STATUS PILL ─────────────────────────────────────────── */
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+    .p-purple { background: #faf5ff; color: #7c3aed; }
+    .p-slate  { background: #f8fafc; color: #64748b; }
+    .p-green  { background: #ecfdf5; color: #059669; }
+    .p-amber  { background: #fffbeb; color: #b45309; }
+    .p-red    { background: #fef2f2; color: #dc2626; }
+    .p-blue   { background: #eff6ff; color: #2563eb; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .d-green  { background: #10b981; }
+    .d-amber  { background: #f59e0b; }
+    .d-red    { background: #ef4444; }
+
+    /* ── ALERTS ──────────────────────────────────────────────── */
+    .the-al { padding: 12px 16px; border-radius: 10px; font-size: 13px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .al-ok  { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .al-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .al-info{ background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+
+    /* ── IMAGES ──────────────────────────────────────────────── */
+    .av { border-radius: 50%; object-fit: cover; }
+    .av-sm { width: 32px; height: 32px; }
+
+    /* ── ACTION BUTTONS ──────────────────────────────────────── */
+    .btn-a {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 9px;
+      font-size: 13px; font-weight: 600; text-decoration: none;
+      border: none; cursor: pointer; transition: var(--tr);
+    }
+    .bt-indigo { background: linear-gradient(135deg, var(--accent-dark), var(--accent)); color: #fff; }
+    .bt-indigo:hover { filter: brightness(1.08); color: #fff; }
+    .bt-amber  { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .bt-amber:hover  { background: #fef3c7; }
+    .bt-red    { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .bt-red:hover    { background: #fee2e2; }
+    .bt-green  { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .bt-green:hover  { background: #d1fae5; }
+
+    /* ── ADMIN SURFACE REFRESH ───────────────────────────────── */
+    :root {
+      --nav-h: 68px;
+      --nav-bg: #07111f;
+      --accent: #2dd4bf;
+      --accent-dark: #0f766e;
+      --bg: #f5f8fb;
+      --card: rgba(255,255,255,.94);
+      --border: rgba(148,163,184,.24);
+      --shadow: 0 18px 46px rgba(15,23,42,.08);
+      --shadow-strong: 0 24px 58px rgba(15,23,42,.14);
+      --text-1: #0f172a;
+      --text-2: #475569;
+      --text-3: #94a3b8;
+      --radius: 14px;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 320px at 0% -8%, rgba(45,212,191,.14), transparent 64%),
+        radial-gradient(800px 260px at 100% 0%, rgba(59,130,246,.10), transparent 62%),
+        var(--bg);
+    }
+
+    .topnav {
+      height: auto;
+      min-height: var(--nav-h);
+      padding: 10px 24px;
+      background:
+        linear-gradient(96deg, #07111f 0%, #0f172a 56%, #113f3b 100%);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 18px 38px rgba(2,6,23,.26);
+      gap: 18px;
+    }
+
+    .nav-brand {
+      margin-right: 10px;
+      gap: 12px;
+    }
+
+    .nav-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2dd4bf, #22c55e);
+      box-shadow: 0 12px 26px rgba(45,212,191,.30);
+    }
+
+    .nav-brand-text {
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .nav-brand-sub {
+      color: rgba(204,251,241,.72);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      min-width: 0;
+      gap: 4px;
+    }
+
+    .nav-link-item {
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: rgba(226,232,240,.82);
+      white-space: nowrap;
+    }
+
+    .nav-link-item:hover {
+      background: rgba(255,255,255,.08);
+      color: #fff;
+    }
+
+    .nav-link-item.active {
+      background: rgba(45,212,191,.14);
+      color: #99f6e4;
+      box-shadow: inset 0 0 0 1px rgba(45,212,191,.18);
+    }
+
+    .nav-link-item.active::after {
+      bottom: -10px;
+      left: 12px;
+      right: 12px;
+      background: #2dd4bf;
+    }
+
+    .nav-badge {
+      background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239,68,68,.18);
+    }
+
+    .nav-clock {
+      color: rgba(203,213,225,.72);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-admin {
+      border-radius: 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .nav-admin-av {
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2dd4bf, #38bdf8);
+    }
+
+    .nav-logout {
+      border-radius: 10px;
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.18);
+    }
+
+    .page-wrap {
+      padding: 30px 32px 38px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(240,253,250,.84)),
+        #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .page-title {
+      font-size: 25px;
+      color: #10201d;
+      letter-spacing: 0;
+    }
+
+    .page-sub {
+      color: #64748b;
+    }
+
+    .sc {
+      border-color: var(--border);
+      border-radius: 15px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .sc-head {
+      padding: 17px 20px;
+      background: rgba(248,250,252,.76);
+    }
+
+    .sc-title {
+      color: #10201d;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .sc-sub {
+      color: #94a3b8;
+    }
+
+    .sc-body {
+      padding: 20px;
+    }
+
+    .dt {
+      background: #fff;
+    }
+
+    .dt thead th {
+      padding: 12px 16px;
+      background: #f8fafc;
+      color: #64748b;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dt tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(226,232,240,.76);
+      color: #334155;
+    }
+
+    .dt tbody tr:hover td {
+      background: #f0fdfa;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-weight: 800;
+    }
+
+    .p-purple { background: #f0fdfa; color: #0f766e; }
+    .p-slate  { background: #f8fafc; color: #475569; }
+    .p-green  { background: #ecfdf5; color: #047857; }
+    .p-amber  { background: #fffbeb; color: #b45309; }
+    .p-red    { background: #fef2f2; color: #dc2626; }
+    .p-blue   { background: #eff6ff; color: #2563eb; }
+
+    .the-al {
+      border-radius: 13px;
+      box-shadow: 0 12px 28px rgba(15,23,42,.07);
+    }
+
+    .btn-a,
+    .ba,
+    .tab,
+    .status-pill {
+      border-radius: 10px !important;
+    }
+
+    .btn-a:hover,
+    .ba:hover,
+    .tab:hover {
+      transform: translateY(-1px);
+    }
+
+    .bt-indigo {
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      box-shadow: 0 12px 24px rgba(15,118,110,.20);
+    }
+
+    .bt-indigo:hover {
+      box-shadow: 0 16px 30px rgba(15,118,110,.28);
+    }
+
+    .bt-amber {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+
+    .bt-green {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .bt-red {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .form-control,
+    .form-select,
+    textarea {
+      border-radius: 12px !important;
+      border: 1px solid var(--border) !important;
+      padding: 10px 12px !important;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus,
+    textarea:focus {
+      border-color: #14b8a6 !important;
+      box-shadow: 0 0 0 3px rgba(20,184,166,.16) !important;
+    }
+
+    .tab-bar {
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 12px 30px rgba(15,23,42,.06);
+    }
+
+    .tab {
+      border-radius: 10px !important;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .tab.pend,
+    .tab.appr,
+    .tab.rejt,
+    .tab.resv {
+      border-color: transparent;
+      box-shadow: inset 0 0 0 1px rgba(148,163,184,.12);
+    }
+
+    .av-sm {
+      width: 34px;
+      height: 34px;
+      border: 2px solid #fff;
+      box-shadow: 0 5px 14px rgba(15,23,42,.12);
+    }
+
+    .th-img {
+      box-shadow: 0 8px 18px rgba(15,23,42,.10);
+      border: 1px solid rgba(255,255,255,.8);
+    }
+
+    @media (max-width: 1180px) {
+      .topnav {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .nav-links {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .nav-link-item.active::after {
+        display: none;
+      }
+
+      .nav-right {
+        margin-left: auto;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topnav {
+        padding: 10px 14px;
+      }
+
+      .nav-brand {
+        width: 100%;
+      }
+
+      .nav-right {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .page-wrap {
+        padding: 20px 14px 30px;
+      }
+
+      .page-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .dt {
+        min-width: 760px;
+      }
+
+      .sc {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</th:block>
+
+<!--
+  ============================================================================
+  ADMIN NAVBAR
+  Usage: <div th:replace="~{fragments/admin-navbar :: adminNav('dashboard', ${pendingReports})}"></div>
+
+  activePage values: dashboard | users | reports | tags | bulk-email
+  pendingReports: number of pending reports (for badge), can be null/0
+  ============================================================================
+-->
+<nav th:fragment="adminNav(activePage, pendingReports)" class="topnav">
+  <a href="/admin/dashboard" class="nav-brand">
+    <div class="nav-logo"><i class="fa-solid fa-gauge-high"></i></div>
+    <div>
+      <div class="nav-brand-text">RecipeAdmin</div>
+      <div class="nav-brand-sub">Control Center</div>
+    </div>
+  </a>
+
+  <div class="nav-links">
+    <a href="/admin/dashboard" class="nav-link-item"
+       th:classappend="${activePage == 'dashboard'} ? ' active' : ''">
+      <i class="fa-solid fa-house"></i>Tổng quan
+    </a>
+    <a href="/admin/users" class="nav-link-item"
+       th:classappend="${activePage == 'users'} ? ' active' : ''">
+      <i class="fa-solid fa-users"></i>Người dùng
+    </a>
+    <a href="/admin/reports" class="nav-link-item"
+       th:classappend="${activePage == 'reports'} ? ' active' : ''">
+      <i class="fa-solid fa-flag"></i>Báo cáo vi phạm
+      <span th:if="${pendingReports != null and pendingReports > 0}"
+            class="nav-badge" th:text="${pendingReports}"></span>
+    </a>
+    <a href="/admin/tags" class="nav-link-item"
+       th:classappend="${activePage == 'tags'} ? ' active' : ''">
+      <i class="fa-solid fa-tags"></i>Tags
+    </a>
+    <a href="/admin/bulk-email" class="nav-link-item"
+       th:classappend="${activePage == 'bulk-email'} ? ' active' : ''">
+      <i class="fa-solid fa-envelope"></i>Email
+    </a>
+  </div>
+
+  <div class="nav-right">
+    <span class="nav-clock" id="adminClock"></span>
+    <div class="nav-sep"></div>
+    <div class="nav-admin">
+      <div class="nav-admin-av"><i class="fa-solid fa-user-tie" style="font-size:11px;"></i></div>
+      <span class="nav-admin-name">Quản trị viên</span>
+    </div>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="nav-logout">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>Đăng xuất
+      </button>
+    </form>
+  </div>
+</nav>
+
+<!-- Clock script (call once per page) -->
+<th:block th:fragment="adminClockScript">
+  <script>
+    (function() {
+      var el = document.getElementById('adminClock');
+      if (!el) return;
+      function tick() {
+        el.textContent = new Date().toLocaleString('vi-VN', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</th:block>
+
+</body>
+</html>

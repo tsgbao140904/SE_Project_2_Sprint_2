@@ -2,6 +2,10 @@ package com.example.recipediscovery.dto;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
 public class RecipeRequest {
 
     /**
@@ -10,11 +14,16 @@ public class RecipeRequest {
      */
     private Long userCategoryId;
 
+    private List<Long> tagIds = new ArrayList<>();
+
     private String title;
     private String ingredients;
     private String instructions;
 
     private Integer calories;
+    private BigDecimal protein;
+    private BigDecimal carb;
+    private BigDecimal fat;
     private Integer cookingTime;
     private Integer servings;
 
@@ -39,6 +48,9 @@ public class RecipeRequest {
     public void setUserCategoryId(Long userCategoryId) {
         this.userCategoryId = userCategoryId;
     }
+
+    public List<Long> getTagIds() { return tagIds; }
+    public void setTagIds(List<Long> tagIds) { this.tagIds = tagIds; }
 
     public String getTitle() {
         return title;
@@ -103,4 +115,13 @@ public class RecipeRequest {
     public void setImageFile(MultipartFile imageFile) {
         this.imageFile = imageFile;
     }
+
+    public BigDecimal getProtein() { return protein; }
+    public void setProtein(BigDecimal protein) { this.protein = protein; }
+
+    public BigDecimal getCarb() { return carb; }
+    public void setCarb(BigDecimal carb) { this.carb = carb; }
+
+    public BigDecimal getFat() { return fat; }
+    public void setFat(BigDecimal fat) { this.fat = fat; }
 }

@@ -95,6 +95,24 @@ public class EmailService {
         };
     }
 
+    /**
+     * Gửi email chung (cho bulk email)
+     */
+    public void sendGenericEmail(String to, String subject, String htmlBody) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromEmail);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(htmlBody, true);
+            mailSender.send(message);
+            logger.info("✉️ Sent generic email to {}", to);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Không thể gửi email đến " + to + ": " + e.getMessage(), e);
+        }
+    }
+
     private String getMealTime(String mealType) {
         return switch (mealType) {
             case "BREAKFAST" -> "07:00 - 09:00";

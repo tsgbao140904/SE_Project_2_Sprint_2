@@ -1,6 +1,7 @@
 package com.example.recipediscovery.controller.user;
 
 import com.example.recipediscovery.dto.SessionUser;
+import com.example.recipediscovery.service.KitchenCircleService;
 import com.example.recipediscovery.service.ReportService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -11,9 +12,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ReportController {
 
     private final ReportService reportService;
+    private final KitchenCircleService kitchenCircleService;
 
-    public ReportController(ReportService reportService) {
+    public ReportController(ReportService reportService, KitchenCircleService kitchenCircleService) {
         this.reportService = reportService;
+        this.kitchenCircleService = kitchenCircleService;
     }
 
     /**
@@ -28,6 +31,9 @@ public class ReportController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
         if (su == null) return "redirect:/login";
+        if (!kitchenCircleService.canViewRecipe(id, su.getId())) {
+            return "redirect:/app/community";
+        }
 
         try {
             reportService.submitReport(su.getId(), "RECIPE", id, reason, description);
@@ -51,6 +57,9 @@ public class ReportController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
         if (su == null) return "redirect:/login";
+        if (!kitchenCircleService.canViewRecipe(id, su.getId())) {
+            return "redirect:/app/community";
+        }
 
         try {
             reportService.submitReport(su.getId(), "REVIEW", reviewId, reason, description);

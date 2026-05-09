@@ -1,6 +1,7 @@
 package com.example.recipediscovery.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 @Entity
@@ -33,6 +34,15 @@ public class Recipe {
     private String instructions;
 
     private Integer calories;
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal protein;
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal carb;
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal fat;
 
     @Column(name = "cooking_time")
     private Integer cookingTime;
@@ -121,6 +131,15 @@ public class Recipe {
 
     public Integer getCalories() { return calories; }
     public void setCalories(Integer calories) { this.calories = calories; }
+
+    public BigDecimal getProtein() { return protein; }
+    public void setProtein(BigDecimal protein) { this.protein = protein; }
+
+    public BigDecimal getCarb() { return carb; }
+    public void setCarb(BigDecimal carb) { this.carb = carb; }
+
+    public BigDecimal getFat() { return fat; }
+    public void setFat(BigDecimal fat) { this.fat = fat; }
 
     public Integer getCookingTime() { return cookingTime; }
     public void setCookingTime(Integer cookingTime) { this.cookingTime = cookingTime; }

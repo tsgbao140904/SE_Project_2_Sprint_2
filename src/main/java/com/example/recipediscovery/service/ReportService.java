@@ -25,6 +25,9 @@ public class ReportService {
      */
     public Report submitReport(Long reporterId, String targetType, Long targetId,
                                String reason, String description) {
+        if (!"REVIEW".equalsIgnoreCase(targetType)) {
+            throw new IllegalStateException("Hiện chỉ hỗ trợ báo cáo bình luận.");
+        }
         if (reportRepo.existsByReporterIdAndTargetTypeAndTargetId(reporterId, targetType, targetId)) {
             throw new IllegalStateException("Bạn đã báo cáo nội dung này rồi!");
         }
@@ -40,13 +43,13 @@ public class ReportService {
 
     /** Danh sách tất cả báo cáo (admin) */
     public List<Report> getAllReports() {
-        return reportRepo.findAllByOrderByCreatedAtDesc();
+        return reportRepo.findByTargetTypeOrderByCreatedAtDesc("REVIEW");
     }
 
     /** Phân trang theo status (admin) */
     public Page<Report> getReportsByStatus(String status, int page, int size) {
-        return reportRepo.findByStatusOrderByCreatedAtDesc(
-                status, PageRequest.of(page, size, Sort.by("createdAt").descending()));
+        return reportRepo.findByTargetTypeAndStatusOrderByCreatedAtDesc(
+                "REVIEW", status, PageRequest.of(page, size, Sort.by("createdAt").descending()));
     }
 
     /** Chi tiết báo cáo */
@@ -57,7 +60,7 @@ public class ReportService {
 
     /** Đếm PENDING để hiện badge */
     public long countPending() {
-        return reportRepo.countByStatus("PENDING");
+        return reportRepo.countByTargetTypeAndStatus("REVIEW", "PENDING");
     }
 
     /**

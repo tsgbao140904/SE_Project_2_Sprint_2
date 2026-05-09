@@ -1,94 +1,105 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
-    <title>Đăng nhập</title>
-
+    <title>Đăng nhập • Recipe Discovery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-        body {
-            min-height: 100vh;
-            background: radial-gradient(circle at top, #4caf50 0, #1f2933 45%, #0b1020 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: system-ui, sans-serif;
-        }
-
-        .auth-card {
-            max-width: 380px;
-            width: 100%;
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(6px);
-        }
-
-        .auth-header {
-            background: linear-gradient(90deg, #4caf50, #66bb6a);
-            color: #fff;
-            padding: 16px 20px;
-        }
-
-        .auth-header h3 {
-            margin: 0;
-            font-weight: 700;
-            letter-spacing: .4px;
-        }
-
-        .auth-header small {
-            opacity: .85;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link th:href="@{/css/user-common.css}" rel="stylesheet">
 </head>
+<body class="auth-page">
 
-<body>
-
-    <div class="auth-card">
-        <div class="auth-header">
-            <h3>Recipe Discovery</h3>
-            <small>Đăng nhập để quản lý công thức</small>
+<div class="auth-wrap auth-modern">
+    <section class="auth-hero-modern">
+        <div class="auth-brand">
+            <span class="auth-brand-icon"><i class="fa-solid fa-utensils"></i></span>
+            Recipe Discovery
         </div>
 
-        <div class="p-4">
-            <p th:if="${param.registered}" class="alert alert-success py-2">
-                Đăng ký thành công! Hãy đăng nhập.
+        <div>
+            <h1 class="auth-hero-title">Không gian nấu ăn cá nhân của bạn.</h1>
+            <p class="auth-hero-text">
+                Lưu công thức, lập kế hoạch bữa ăn, theo dõi dinh dưỡng và chia sẻ món ngon với Vòng Bếp thân quen.
             </p>
-            <p th:if="${param.logout}" class="alert alert-success py-2">
-                Bạn đã đăng xuất.
-            </p>
-            <p th:if="${error}" class="alert alert-danger py-2" th:text="${error}"></p>
-
-            <form th:action="@{/login}" method="post" th:object="${login}">
-                <div class="mb-3">
-                    <label class="form-label">Email</label>
-                    <input type="email" th:field="*{email}" class="form-control" placeholder="name@example.com">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Mật khẩu</label>
-                    <input type="password" th:field="*{password}" class="form-control" placeholder="••••••••">
-                </div>
-
-                <button class="btn btn-success w-100 mb-2" type="submit">
-                    Đăng nhập
-                </button>
-
-                <div class="text-center">
-                    <small>Chưa có tài khoản?
-                        <a th:href="@{/register}" class="text-success text-decoration-none">
-                            Đăng ký ngay
-                        </a>
-                    </small>
-                </div>
-            </form>
+            <div class="auth-feature-grid">
+                <div class="auth-feature"><i class="fa-solid fa-bookmark"></i>Lưu công thức</div>
+                <div class="auth-feature"><i class="fa-solid fa-users"></i>Vòng Bếp</div>
+                <div class="auth-feature"><i class="fa-regular fa-calendar-days"></i>Kế hoạch tuần</div>
+                <div class="auth-feature"><i class="fa-solid fa-chart-line"></i>Dinh dưỡng</div>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <section class="auth-form-panel-modern">
+        <div class="auth-kicker">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Đăng nhập
+        </div>
+        <h2 class="auth-form-title">Chào mừng trở lại</h2>
+        <p class="auth-form-sub">Tiếp tục quản lý công thức và kế hoạch ăn uống của bạn.</p>
+
+        <div th:if="${param.registered}" class="alert alert-success py-2 mb-3" style="font-size:13px">
+            <i class="fa-solid fa-circle-check me-2"></i>Đăng ký thành công! Hãy đăng nhập để bắt đầu.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-info py-2 mb-3" style="font-size:13px">
+            <i class="fa-solid fa-right-from-bracket me-2"></i>Bạn đã đăng xuất an toàn.
+        </div>
+        <div th:if="${error}" class="alert alert-danger py-2 mb-3" style="font-size:13px">
+            <i class="fa-solid fa-circle-exclamation me-2"></i><span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/login}" method="post" th:object="${login}">
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-envelope icon"></i>
+                    <input type="email" th:field="*{email}" class="form-control"
+                           placeholder="name@example.com" autocomplete="email" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Mật khẩu</label>
+                <div class="input-icon-wrap password-wrap">
+                    <i class="fa-solid fa-lock icon"></i>
+                    <input type="password" th:field="*{password}" class="form-control"
+                           id="loginPassword"
+                           placeholder="Nhập mật khẩu của bạn"
+                           autocomplete="current-password" required>
+                    <button type="button" class="password-toggle"
+                            onclick="togglePw('loginPassword', this)" aria-label="Hiện hoặc ẩn mật khẩu">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button class="btn-auth" type="submit">
+                <i class="fa-solid fa-right-to-bracket"></i>Đăng nhập
+            </button>
+        </form>
+
+        <div class="d-flex align-items-center gap-3 my-4">
+            <div class="divider-soft flex-grow-1 m-0"></div>
+            <span class="text-muted small fw-bold text-uppercase">Hoặc</span>
+            <div class="divider-soft flex-grow-1 m-0"></div>
+        </div>
+
+        <a th:href="@{/register}" class="btn btn-outline-success w-100 rounded-pill py-2 fw-semibold">
+            <i class="fa-solid fa-user-plus me-1"></i>Tạo tài khoản miễn phí
+        </a>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function togglePw(id, btn) {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        const isHidden = inp.type === 'password';
+        inp.type = isHidden ? 'text' : 'password';
+        btn.querySelector('i').className = isHidden ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    }
+</script>
 </body>
-
 </html>

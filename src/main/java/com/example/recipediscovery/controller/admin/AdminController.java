@@ -1,13 +1,18 @@
 package com.example.recipediscovery.controller.admin;
 
+import com.example.recipediscovery.model.SiteSettings;
 import com.example.recipediscovery.repository.*;
 import com.example.recipediscovery.service.ReportService;
+import com.example.recipediscovery.service.SiteSettingsService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -21,19 +26,22 @@ public class AdminController {
     private final MealPlanRepository   mealPlanRepo;
     private final ReportService        reportService;
     private final JdbcTemplate         jdbc;
+    private final SiteSettingsService  siteSettingsService;
 
     public AdminController(UserRepository userRepo,
                            RecipeRepository recipeRepo,
                            RecipeReviewRepository reviewRepo,
                            MealPlanRepository mealPlanRepo,
                            ReportService reportService,
-                           JdbcTemplate jdbc) {
+                           JdbcTemplate jdbc,
+                           SiteSettingsService siteSettingsService) {
         this.userRepo     = userRepo;
         this.recipeRepo   = recipeRepo;
         this.reviewRepo   = reviewRepo;
         this.mealPlanRepo = mealPlanRepo;
         this.reportService = reportService;
         this.jdbc          = jdbc;
+        this.siteSettingsService = siteSettingsService;
     }
 
     @GetMapping("/admin/dashboard")
@@ -44,9 +52,9 @@ public class AdminController {
         model.addAttribute("totalRecipes",  recipeRepo.count());
         model.addAttribute("totalMealPlans",mealPlanRepo.count());
         model.addAttribute("totalReviews",  reviewRepo.count());
-        model.addAttribute("pending",       recipeRepo.countByShareStatus("PENDING"));
-        model.addAttribute("approved",      recipeRepo.countByShareStatus("APPROVED"));
-        model.addAttribute("rejected",      recipeRepo.countByShareStatus("REJECTED"));
+        model.addAttribute("activeUsers",   userRepo.countByStatus("ACTIVE"));
+        model.addAttribute("blockedUsers",  userRepo.countByStatus("BLOCKED"));
+        model.addAttribute("bannedUsers",   userRepo.countByStatus("BANNED"));
         model.addAttribute("pendingReports",reportService.countPending());
 
         // ── 2. Monthly growth – last 6 months ───────────────────────────
@@ -85,7 +93,6 @@ public class AdminController {
             FROM recipes r
             LEFT JOIN favorites     f  ON f.recipe_id = r.id
             LEFT JOIN recipe_reviews rv ON rv.recipe_id = r.id
-            WHERE r.share_status = 'APPROVED'
             GROUP BY r.id, r.title, r.image_url
             ORDER BY fav_count DESC, avg_rating DESC
             LIMIT 5
@@ -97,6 +104,15 @@ public class AdminController {
             userRepo.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 5)));
 
         model.addAttribute("activePage", "dashboard");
+        model.addAttribute("siteSettingsForm", siteSettingsService.getSettings());
         return "admin/dashboard";
+    }
+
+    @PostMapping("/admin/site-settings")
+    public String updateSiteSettings(@ModelAttribute SiteSettings siteSettings,
+                                     RedirectAttributes redirect) {
+        siteSettingsService.update(siteSettings);
+        redirect.addFlashAttribute("saved", "Đã cập nhật banner và logo tab.");
+        return "redirect:/admin/dashboard";
     }
 }

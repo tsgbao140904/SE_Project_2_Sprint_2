@@ -1,82 +1,118 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:replace="~{fragments/user-navbar :: head('Khám phá ẩm thực • Recipe Discovery')}">
     <meta charset="UTF-8">
-    <title>Chế độ ăn của tôi</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-        body { background: #f5f5f7; font-family: system-ui, sans-serif; }
-        .card-wrap {
-            max-width: 700px;
-            margin: 40px auto;
-            background: #fff;
-            border-radius: 18px;
-            padding: 25px;
-            box-shadow: 0 12px 35px rgba(0,0,0,.15);
-        }
-        .title-main { font-size: 22px; font-weight: 700; color: #15803d; }
-    </style>
+    <title>Khám phá ẩm thực</title>
 </head>
+<style>
+    .diet-overview {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: center;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 20px 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 12px 30px rgba(15,23,42,.07);
+    }
+    .diet-overview strong {
+        display: block;
+        font-size: 28px;
+        line-height: 1;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+    .diet-overview span {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .diet-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+    }
+    .cat-row {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        padding: 16px;
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        transition: border-color .18s, box-shadow .18s;
+    }
+    .cat-row:hover { box-shadow: 0 14px 32px rgba(15,23,42,.10); border-color: #14b8a6; }
+    .cat-color-dot { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; border: 3px solid white; box-shadow: 0 6px 18px rgba(15,23,42,.18); }
+    .cat-icon { font-size: 20px; width: 42px; height:42px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; background:#f8fafc; border:1px solid #e2e8f0; }
+    .cat-name { font-weight: 800; font-size: 15px; color: #0f172a; flex: 1; }
+    .cat-meta { width:100%; color:#64748b; font-size:12.5px; padding-left:94px; margin-top:-8px; }
+    @media (max-width: 575.98px) {
+        .diet-overview { grid-template-columns: 1fr; }
+        .cat-meta { padding-left:0; margin-top:0; }
+    }
+</style>
 <body>
 
-<div class="card-wrap">
+<div th:replace="~{fragments/user-navbar :: navbar('categories')}"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <div class="title-main">Danh sách chế độ ăn</div>
-            <small class="text-muted">Tất cả chế độ ăn của bạn</small>
+<main class="page-main">
+    <div class="page-shell">
+    <div class="container py-4">
+
+        <div class="page-header">
+            <div class="d-flex align-items-center">
+                <span class="page-icon-bg"><i class="fa-solid fa-tags"></i></span>
+                <div>
+                    <h1 class="page-title">Khám phá ẩm thực</h1>
+                    <div class="page-subtitle">Chọn tag do admin quản lý để phân loại, lọc và tìm công thức nhất quán trên toàn hệ thống</div>
+                </div>
+            </div>
+            <a th:href="@{/app/recipes/new}" class="btn btn-success rounded-pill px-4 shadow-soft">
+                <i class="fa-solid fa-utensils me-1"></i>Gắn tag cho công thức
+            </a>
         </div>
 
-        <a href="/app/categories/create" class="btn btn-success rounded-pill px-3">
-            + Thêm mới
-        </a>
+        <div class="diet-overview" th:if="${!#lists.isEmpty(categories)}">
+            <div>
+                <strong th:text="${#lists.size(categories)}">0</strong>
+                <span>tag ẩm thực đang bật bởi admin</span>
+            </div>
+            <a th:href="@{/app/recipes/new}" class="btn btn-outline-success rounded-pill px-4">
+                <i class="fa-solid fa-utensils me-1"></i>Thêm công thức
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(categories)}">
+            <div class="empty-state">
+                <i class="fa-solid fa-tags"></i>
+                <p>Chưa có tag nào</p>
+                <small>Admin cần tạo tag trước để người dùng chọn khi tạo công thức.</small>
+                <div class="mt-3">
+                    <a th:href="@{/app/home}" class="btn btn-success rounded-pill px-4">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(categories)}" class="diet-grid">
+            <div th:each="item : ${categories}" class="cat-row">
+                <span class="cat-icon"><i class="fa-solid fa-tag"></i></span>
+                <span class="cat-color-dot" th:style="'background:' + ${item.colorCode}"></span>
+                <span class="cat-name" th:text="${item.name}">Tên</span>
+                <div class="cat-meta">Tag này dùng được tại form công thức, trang chủ và từng Vòng Bếp riêng.</div>
+            </div>
+        </div>
     </div>
+    </div>
+</main>
 
-    <table class="table table-hover">
-        <thead>
-        <tr>
-            <th>#</th>
-            <th>Tên</th>
-            <th>Icon</th>
-            <th>Màu</th>
-            <th></th>
-        </tr>
-        </thead>
-
-        <tbody>
-        <tr th:each="item, i : ${categories}">
-            <td th:text="${i.index + 1}"></td>
-            <td th:text="${item.name}"></td>
-            <td th:text="${item.icon}"></td>
-            <td>
-                <span th:style="'display:inline-block;width:22px;height:22px;border-radius:50%;background:' + ${item.colorCode}"></span>
-            </td>
-
-            <td class="text-end">
-
-                <!-- Nút Sửa -->
-                <a th:href="@{'/app/categories/edit/' + ${item.id}}"
-                   class="btn btn-sm btn-primary rounded-pill px-3 me-1">
-                    Sửa
-                </a>
-
-                <!-- Nút Xóa -->
-                <a th:href="@{'/app/categories/delete/' + ${item.id}}"
-                   class="btn btn-sm btn-danger rounded-pill px-3">
-                    Xóa
-                </a>
-            </td>
-
-        </tr>
-        </tbody>
-
-    </table>
-
-    <a href="/app/home" class="btn btn-outline-secondary rounded-pill px-4">← Quay lại</a>
-
-</div>
-
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

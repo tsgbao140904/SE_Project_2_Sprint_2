@@ -1,12 +1,19 @@
 package com.example.recipediscovery.interceptor;
 
 import com.example.recipediscovery.dto.SessionUser;
+import com.example.recipediscovery.repository.UserRepository;
 import jakarta.servlet.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
+
+    private final UserRepository userRepository;
+
+    public AuthInterceptor(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @Override
     public boolean preHandle(HttpServletRequest req,
@@ -22,6 +29,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (uri.equals("/") ||
                 uri.startsWith("/login") ||
                 uri.startsWith("/register") ||
+                uri.startsWith("/shared/") ||
                 uri.startsWith("/images/") ||
                 uri.startsWith("/css/")) {
             return true;
@@ -30,6 +38,15 @@ public class AuthInterceptor implements HandlerInterceptor {
         // Cấm nếu chưa đăng nhập
         if (user == null) {
             res.sendRedirect("/login");
+            return false;
+        }
+
+        boolean active = userRepository.findById(user.getId())
+                .map(u -> "ACTIVE".equalsIgnoreCase(u.getStatus()))
+                .orElse(false);
+        if (!active) {
+            if (session != null) session.invalidate();
+            res.sendRedirect("/login?blocked");
             return false;
         }
 

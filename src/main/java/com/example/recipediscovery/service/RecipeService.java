@@ -3,7 +3,9 @@ package com.example.recipediscovery.service;
 import com.example.recipediscovery.dto.RecipeRequest;
 import com.example.recipediscovery.model.Recipe;
 import com.example.recipediscovery.repository.RecipeRepository;
+import com.example.recipediscovery.repository.RecipeTagRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -16,9 +18,15 @@ import java.util.UUID;
 public class RecipeService {
 
     private final RecipeRepository recipeRepo;
+    private final RecipeTagRepository recipeTagRepo;
+    private final TagService tagService;
 
-    public RecipeService(RecipeRepository recipeRepo) {
+    public RecipeService(RecipeRepository recipeRepo,
+                         RecipeTagRepository recipeTagRepo,
+                         TagService tagService) {
         this.recipeRepo = recipeRepo;
+        this.recipeTagRepo = recipeTagRepo;
+        this.tagService = tagService;
     }
 
     // Lấy công thức theo user
@@ -29,27 +37,71 @@ public class RecipeService {
     // Tìm kiếm + Lọc theo user_category_id
     public List<Recipe> searchUserRecipes(Long userId,
                                           String keyword,
-                                          Long categoryId) {
+                                          Long tagId) {
 
         if (keyword == null) keyword = "";
         String kwTrim = keyword.trim();
 
-        if (kwTrim.isEmpty() && categoryId == null) {
-            return getRecipesByUser(userId);
+        List<Recipe> recipes;
+        if (kwTrim.isEmpty()) {
+            recipes = getRecipesByUser(userId);
+        } else {
+            recipes = recipeRepo.searchUserRecipes(userId, null, kwTrim);
         }
 
-        String kwLike = kwTrim.isBlank() ? "" : "%" + kwTrim + "%";
+        if (tagId == null) {
+            return recipes;
+        }
 
-        return recipeRepo.searchUserRecipes(userId, categoryId, kwLike);
+        java.util.Set<Long> recipeIds = recipeTagRepo.findByTagId(tagId).stream()
+                .map(com.example.recipediscovery.model.RecipeTag::getRecipeId)
+                .collect(java.util.stream.Collectors.toSet());
+        return recipes.stream().filter(r -> recipeIds.contains(r.getId())).toList();
     }
 
-    public List<Recipe> searchCommunityRecipes(String keyword) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return recipeRepo.findByShareStatusAndIsPublic("APPROVED", 1);
-        }
+    public List<Recipe> getRecipeSearchSuggestions(Long userId) {
+        return getRecipesByUser(userId);
+    }
 
-        String kw = "%" + keyword.trim().toLowerCase() + "%";
-        return recipeRepo.searchCommunityRecipes(kw);
+    public java.util.Map<Long, List<com.example.recipediscovery.model.Tag>> getTagMap(List<Recipe> recipes) {
+        if (recipes == null || recipes.isEmpty()) {
+            return java.util.Map.of();
+        }
+        List<Long> recipeIds = recipes.stream().map(Recipe::getId).toList();
+        return recipeTagRepo.findByRecipeIdIn(recipeIds).stream()
+                .filter(rt -> rt.getTag() != null)
+                .collect(java.util.stream.Collectors.groupingBy(
+                        com.example.recipediscovery.model.RecipeTag::getRecipeId,
+                        java.util.stream.Collectors.mapping(com.example.recipediscovery.model.RecipeTag::getTag,
+                                java.util.stream.Collectors.toList())
+                ));
+    }
+
+    public List<Recipe> filterByTitleAndTag(List<Recipe> recipes, String keyword, Long tagId) {
+        List<Recipe> filtered = recipes == null ? List.of() : recipes;
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            String kw = keyword.trim().toLowerCase(java.util.Locale.ROOT);
+            filtered = filtered.stream()
+                    .filter(r -> r.getTitle() != null && r.getTitle().toLowerCase(java.util.Locale.ROOT).contains(kw))
+                    .toList();
+        }
+        if (tagId != null) {
+            java.util.Set<Long> recipeIds = recipeTagRepo.findByTagId(tagId).stream()
+                    .map(com.example.recipediscovery.model.RecipeTag::getRecipeId)
+                    .collect(java.util.stream.Collectors.toSet());
+            filtered = filtered.stream().filter(r -> recipeIds.contains(r.getId())).toList();
+        }
+        return filtered;
+    }
+
+    public List<Recipe> getRecipesByTag(Long tagId) {
+        if (tagId == null) {
+            return List.of();
+        }
+        return recipeTagRepo.findByTagId(tagId).stream()
+                .map(com.example.recipediscovery.model.RecipeTag::getRecipe)
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 
     public Recipe getById(Long id) {
@@ -57,6 +109,7 @@ public class RecipeService {
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy công thức"));
     }
 
+    @Transactional
     public Recipe createForUser(Long userId, RecipeRequest req) {
         Recipe r = new Recipe();
         r.setUserId(userId);
@@ -66,56 +119,38 @@ public class RecipeService {
         r.setUpdatedAt(now);
 
         applyRequestToEntity(req, r);
-        return recipeRepo.save(r);
+        Recipe saved = recipeRepo.save(r);
+        tagService.setRecipeTags(saved.getId(), req.getTagIds());
+        return saved;
     }
 
+    @Transactional
     public Recipe updateForUser(Long id, RecipeRequest req) {
         Recipe r = getById(id);
         r.setUpdatedAt(new Timestamp(System.currentTimeMillis()));
 
         applyRequestToEntity(req, r);
-        return recipeRepo.save(r);
+        Recipe saved = recipeRepo.save(r);
+        tagService.setRecipeTags(saved.getId(), req.getTagIds());
+        return saved;
     }
 
     public void deleteForUser(Long id) {
         recipeRepo.deleteById(id);
     }
 
-    public void shareForUser(Long id) {
-        Recipe r = getById(id);
-
-        // Nếu đã duyệt → KHÔNG cho share nữa
-        if ("APPROVED".equals(r.getShareStatus())) {
-            return;
-        }
-
-        // Nếu đang chờ duyệt → KHÔNG cho share nữa
-        if ("PENDING".equals(r.getShareStatus())) {
-            return;
-        }
-
-        // Nếu bị từ chối hoặc chưa share → cho phép share
-        r.setIsPublic(1);
-        r.setShareStatus("PENDING");
-        r.setShareRejectedReason(null);
-
-        recipeRepo.save(r);
-    }
-
-
-
-
-
     // ================== helpers ==================
     private void applyRequestToEntity(RecipeRequest req, Recipe r) {
 
-        // 🔥 cập nhật userCategoryId mới
-        r.setUserCategoryId(req.getUserCategoryId());
+        r.setUserCategoryId(null);
 
         r.setTitle(req.getTitle());
         r.setIngredients(req.getIngredients());
         r.setInstructions(req.getInstructions());
         r.setCalories(req.getCalories());
+        r.setProtein(req.getProtein());
+        r.setCarb(req.getCarb());
+        r.setFat(req.getFat());
         r.setCookingTime(req.getCookingTime());
         r.setServings(req.getServings());
 
@@ -156,22 +191,4 @@ public class RecipeService {
 
         return trimmed;
     }
-    public void updateShareStatus(Long id, String status, String reason) {
-
-        Recipe r = getById(id);
-
-        r.setShareStatus(status);
-
-        if ("REJECTED".equals(status)) {
-            r.setShareRejectedReason(reason);
-            r.setShareApprovedAt(null);
-        } else if ("APPROVED".equals(status)) {
-            r.setShareApprovedAt(new Timestamp(System.currentTimeMillis()));
-            r.setShareRejectedReason(null);
-            r.setIsPublic(1);
-        }
-
-        recipeRepo.save(r);
-    }
-
 }

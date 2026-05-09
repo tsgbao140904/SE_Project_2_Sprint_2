@@ -1,464 +1,763 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"><title>Bảng điều khiển – RecipeAdmin</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
-  <style>
-    /* ── TOKENS ──────────────────────────────────────────────── */
-    :root {
-      --nav-h:       64px;
-      --nav-bg:      #0f172a;
-      --nav-border:  rgba(255,255,255,.07);
-      --accent:      #818cf8;
-      --accent-dark: #6366f1;
-      --bg:          #f4f5fb;
-      --card:        #ffffff;
-      --border:      #e8eaf2;
-      --shadow:      0 1px 3px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.06);
-      --text-1:      #0f172a;
-      --text-2:      #5b6278;
-      --text-3:      #9ca3af;
-      --radius:      14px;
-      --green:       #10b981;
-      --amber:       #f59e0b;
-      --red:         #ef4444;
-      --blue:        #3b82f6;
-      --purple:      #a855f7;
-      --teal:        #14b8a6;
-      --rose:        #f43f5e;
-      --tr:          .2s ease;
-    }
-    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-    html { scroll-behavior:smooth; }
-    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text-1); font-size:14px; min-height:100vh; }
-
-    /* ── TOPNAV ──────────────────────────────────────────────── */
-    .topnav {
-      position:sticky; top:0; z-index:200;
-      height:var(--nav-h); background:var(--nav-bg);
-      display:flex; align-items:center; padding:0 28px; gap:0;
-      box-shadow:0 1px 0 var(--nav-border), 0 4px 20px rgba(0,0,0,.25);
-    }
-    .nav-brand {
-      display:flex; align-items:center; gap:10px;
-      margin-right:36px; text-decoration:none; flex-shrink:0;
-    }
-    .nav-logo {
-      width:34px; height:34px; border-radius:9px;
-      background:linear-gradient(135deg,var(--accent-dark),var(--accent));
-      display:flex; align-items:center; justify-content:center;
-      color:#fff; font-size:16px;
-    }
-    .nav-brand-text { font-size:15px; font-weight:800; color:#fff; letter-spacing:-.3px; }
-    .nav-brand-sub  { font-size:10.5px; color:#64748b; font-weight:400; }
-
-    .nav-links { display:flex; align-items:center; gap:2px; flex:1; }
-    .nav-link-item {
-      display:flex; align-items:center; gap:7px;
-      padding:8px 14px; border-radius:9px;
-      color:#94a3b8; font-size:13.5px; font-weight:500;
-      text-decoration:none; transition:var(--tr); position:relative;
-    }
-    .nav-link-item i { font-size:13px; }
-    .nav-link-item:hover { background:rgba(255,255,255,.08); color:#e2e8f0; }
-    .nav-link-item.active {
-      background:rgba(129,140,248,.15); color:var(--accent);
-    }
-    .nav-link-item.active::after {
-      content:''; position:absolute; bottom:-1px; left:14px; right:14px;
-      height:2px; background:var(--accent); border-radius:2px 2px 0 0;
-    }
-    .nav-badge {
-      background:#ef4444; color:#fff; border-radius:20px;
-      padding:1px 7px; font-size:10.5px; font-weight:700;
-    }
-
-    .nav-right { display:flex; align-items:center; gap:10px; margin-left:auto; }
-    .nav-clock { font-size:12px; color:#64748b; font-weight:500; }
-    .nav-sep { width:1px; height:20px; background:rgba(255,255,255,.1); }
-    .nav-admin {
-      display:flex; align-items:center; gap:8px;
-      padding:6px 12px; border-radius:20px;
-      background:rgba(255,255,255,.07); cursor:default;
-    }
-    .nav-admin-av {
-      width:26px; height:26px; border-radius:50%;
-      background:linear-gradient(135deg,var(--accent-dark),var(--accent));
-      display:flex; align-items:center; justify-content:center;
-      font-size:12px; color:#fff;
-    }
-    .nav-admin-name { font-size:12.5px; font-weight:600; color:#e2e8f0; }
-    .nav-logout {
-      display:flex; align-items:center; gap:6px;
-      padding:7px 14px; border-radius:8px;
-      background:rgba(239,68,68,.1); color:#f87171;
-      font-size:13px; font-weight:600; border:none; cursor:pointer; transition:var(--tr);
-    }
-    .nav-logout:hover { background:rgba(239,68,68,.2); }
-
-    /* ── PAGE SHELL ──────────────────────────────────────────── */
-    .page-wrap { padding:28px 32px; }
-    .page-head {
-      display:flex; align-items:center; justify-content:space-between;
-      margin-bottom:24px;
-    }
-    .page-title { font-size:22px; font-weight:800; letter-spacing:-.4px; }
-    .page-sub { font-size:13px; color:var(--text-3); margin-top:3px; }
-
-    /* ── METRIC CARDS ────────────────────────────────────────── */
-    .metric-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
-    .mc {
-      background:var(--card); border-radius:var(--radius);
-      border:1px solid var(--border); box-shadow:var(--shadow);
-      padding:20px; position:relative; overflow:hidden; transition:var(--tr);
-    }
-    .mc:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.1); }
-    .mc-icon {
-      width:40px; height:40px; border-radius:11px;
-      display:flex; align-items:center; justify-content:center;
-      font-size:17px; margin-bottom:12px;
-    }
-    .mc-val { font-size:30px; font-weight:800; line-height:1; color:var(--text-1); }
-    .mc-lbl { font-size:12.5px; color:var(--text-3); margin-top:5px; font-weight:500; }
-    .mc-bar { position:absolute; bottom:0; left:0; right:0; height:3px; }
-    /* colors */
-    .mc-indigo .mc-icon { background:#eef0ff; color:#6366f1; } .mc-indigo .mc-bar { background:#6366f1; }
-    .mc-purple .mc-icon { background:#faf5ff; color:#a855f7; } .mc-purple .mc-bar { background:#a855f7; }
-    .mc-teal   .mc-icon { background:#f0fdfa; color:#14b8a6; } .mc-teal .mc-bar   { background:#14b8a6; }
-    .mc-blue   .mc-icon { background:#eff6ff; color:#3b82f6; } .mc-blue .mc-bar   { background:#3b82f6; }
-    .mc-amber  .mc-icon { background:#fffbeb; color:#f59e0b; } .mc-amber .mc-bar  { background:#f59e0b; }
-    .mc-green  .mc-icon { background:#ecfdf5; color:#10b981; } .mc-green .mc-bar  { background:#10b981; }
-    .mc-red    .mc-icon { background:#fef2f2; color:#ef4444; } .mc-red .mc-bar    { background:#ef4444; }
-    .mc-slate  .mc-icon { background:#f8fafc; color:#64748b; } .mc-slate .mc-bar  { background:#94a3b8; }
-
-    /* ── SECTION CARD ────────────────────────────────────────── */
-    .sc {
-      background:var(--card); border-radius:var(--radius);
-      border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden;
-    }
-    .sc-head {
-      padding:16px 22px; border-bottom:1px solid var(--border);
-      display:flex; align-items:center; justify-content:space-between;
-    }
-    .sc-title { font-size:14px; font-weight:700; }
-    .sc-sub   { font-size:12px; color:var(--text-3); margin-top:2px; }
-    .sc-body  { padding:20px 22px; }
-
-    /* ── TABLE ───────────────────────────────────────────────── */
-    .dt { width:100%; border-collapse:collapse; }
-    .dt thead th {
-      font-size:11px; font-weight:700; color:var(--text-3);
-      text-transform:uppercase; letter-spacing:.7px;
-      padding:10px 16px; border-bottom:1px solid var(--border); background:#fafbfc;
-    }
-    .dt tbody td {
-      padding:12px 16px; border-bottom:1px solid #f3f4f8;
-      font-size:13.5px; vertical-align:middle;
-    }
-    .dt tbody tr:last-child td { border-bottom:none; }
-    .dt tbody tr:hover td     { background:#f7f8ff; }
-
-    /* ── RANK ────────────────────────────────────────────────── */
-    .rank { width:24px; height:24px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
-    .r1 { background:#fef3c7; color:#92400e; }
-    .r2 { background:#f1f5f9; color:#475569; }
-    .r3 { background:#fef2f2; color:#9a3412; }
-    .rn { background:#f8f9fc; color:#94a3b8; }
-
-    /* ── STATUS PILL ─────────────────────────────────────────── */
-    .pill { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:3px 10px; border-radius:20px; }
-    .p-purple { background:#faf5ff; color:#7c3aed; }
-    .p-slate  { background:#f8fafc; color:#64748b; }
-    .dot { width:6px; height:6px; border-radius:50%; }
-    .d-green  { background:#10b981; } .d-amber { background:#f59e0b; } .d-red { background:#ef4444; }
-
-    /* images */
-    .av { border-radius:50%; object-fit:cover; }
-    .av-sm { width:32px; height:32px; }
-    .img-recipe { width:46px; height:36px; border-radius:8px; object-fit:cover; }
-
-    .chart-wrap { position:relative; height:220px; }
-  </style>
+<head th:replace="~{fragments/admin-navbar :: adminHead('Bảng điều khiển')}">
+  <meta charset="UTF-8">
+  <title>Bảng điều khiển - RecipeAdmin</title>
 </head>
 <body>
+<div th:replace="~{fragments/admin-navbar :: adminNav('dashboard', ${pendingReports})}"></div>
 
-<!-- ═══════════════════ TOPNAV ══════════════════════════════════ -->
-<nav class="topnav">
-  <a href="/admin/dashboard" class="nav-brand">
-    <div class="nav-logo"><i class="fa-solid fa-bowl-food"></i></div>
+<style>
+  .dashboard-shell {
+    padding: 28px 32px 36px;
+    background:
+      radial-gradient(circle at top left, rgba(20, 184, 166, .14), transparent 34rem),
+      linear-gradient(180deg, #f7fafc 0%, #eef3f7 100%);
+    min-height: calc(100vh - var(--nav-h));
+  }
+
+  .dash-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: end;
+    margin-bottom: 22px;
+  }
+
+  .dash-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid #d9e7e3;
+    border-radius: 999px;
+    color: #0f766e;
+    background: rgba(240, 253, 250, .8);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .dash-title {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: #10201d;
+    letter-spacing: 0;
+  }
+
+  .dash-sub {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .quick-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .quick-actions .btn-a {
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .08);
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .metric-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 138px;
+    padding: 18px;
+    border: 1px solid rgba(148, 163, 184, .24);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .9);
+    box-shadow: 0 16px 35px rgba(15, 23, 42, .08);
+  }
+
+  .metric-card::after {
+    content: "";
+    position: absolute;
+    inset: auto -28px -34px auto;
+    width: 98px;
+    height: 98px;
+    border-radius: 28px;
+    transform: rotate(18deg);
+    background: var(--metric-soft);
+  }
+
+  .metric-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .metric-icon {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: var(--metric);
+    background: var(--metric-soft);
+    font-size: 17px;
+  }
+
+  .metric-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--metric);
+    background: var(--metric-soft);
+    border-radius: 999px;
+    padding: 4px 8px;
+  }
+
+  .metric-value {
+    position: relative;
+    z-index: 1;
+    margin-top: 16px;
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .metric-label {
+    position: relative;
+    z-index: 1;
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .metric-teal { --metric: #0f766e; --metric-soft: #ccfbf1; }
+  .metric-blue { --metric: #2563eb; --metric-soft: #dbeafe; }
+  .metric-lime { --metric: #4d7c0f; --metric-soft: #ecfccb; }
+  .metric-amber { --metric: #b45309; --metric-soft: #fef3c7; }
+  .metric-green { --metric: #047857; --metric-soft: #d1fae5; }
+  .metric-red { --metric: #dc2626; --metric-soft: #fee2e2; }
+  .metric-slate { --metric: #475569; --metric-soft: #e2e8f0; }
+  .metric-rose { --metric: #be123c; --metric-soft: #ffe4e6; }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, .75fr);
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .panel {
+    border: 1px solid rgba(148, 163, 184, .22);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 16px 35px rgba(15, 23, 42, .07);
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .panel-title {
+    color: #10201d;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .panel-sub {
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  .panel-body {
+    padding: 18px 20px 20px;
+  }
+
+  .chart-box {
+    position: relative;
+    min-height: 310px;
+  }
+
+  .chart-box.compact {
+    min-height: 250px;
+  }
+
+  .chart-fallback {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 220px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    color: #64748b;
+    background: #f8fafc;
+    text-align: center;
+    padding: 18px;
+  }
+
+  .status-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .status-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--status);
+  }
+
+  .status-name {
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .status-value {
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .status-track {
+    grid-column: 2 / 4;
+    height: 7px;
+    border-radius: 999px;
+    background: #edf2f7;
+    overflow: hidden;
+  }
+
+  .status-fill {
+    height: 100%;
+    width: var(--pct);
+    border-radius: inherit;
+    background: var(--status);
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .rank {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .rank-1 { background: #fef3c7; color: #92400e; }
+  .rank-2 { background: #e2e8f0; color: #334155; }
+  .rank-3 { background: #ffedd5; color: #9a3412; }
+  .rank-n { background: #f1f5f9; color: #64748b; }
+
+  .recipe-thumb {
+    width: 52px;
+    height: 40px;
+    border-radius: 9px;
+    object-fit: cover;
+    background: #e2e8f0;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e2e8f0;
+  }
+
+  .avatar-fallback {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #0f766e;
+    background: #ccfbf1;
+  }
+
+  .empty-row {
+    padding: 30px 16px;
+    color: #94a3b8;
+    text-align: center;
+  }
+
+  @media (max-width: 1180px) {
+    .metric-grid,
+    .dashboard-grid,
+    .content-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .dashboard-shell {
+      padding: 20px 14px 28px;
+    }
+
+    .dash-hero,
+    .metric-grid,
+    .dashboard-grid,
+    .content-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+      justify-content: flex-start;
+    }
+
+    .panel-head {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div class="dashboard-shell">
+  <section class="dash-hero">
     <div>
-      <div class="nav-brand-text">RecipeAdmin</div>
-      <div class="nav-brand-sub">Bảng quản trị</div>
+      <div class="dash-kicker">
+        <i class="fa-solid fa-chart-simple"></i>
+        Tổng quan vận hành
+      </div>
+      <h1 class="dash-title">Bảng điều khiển quản trị</h1>
+      <p class="dash-sub">Theo dõi tăng trưởng, trạng thái tài khoản và hoạt động người dùng mới nhất.</p>
     </div>
-  </a>
+    <div class="quick-actions">
+      <a class="btn-a bt-indigo" th:href="@{/admin/users}">
+        <i class="fa-solid fa-users-gear"></i>Quản lý người dùng
+      </a>
+      <a class="btn-a bt-amber" th:href="@{/admin/reports}">
+        <i class="fa-solid fa-flag"></i>Xử lý báo cáo
+      </a>
+      <a class="btn-a bt-green" th:href="@{/admin/bulk-email}">
+        <i class="fa-solid fa-envelope"></i>Gửi email
+      </a>
+    </div>
+  </section>
 
-  <div class="nav-links">
-    <a href="/admin/dashboard" class="nav-link-item active">
-      <i class="fa-solid fa-house"></i>Tổng quan
-    </a>
-    <a href="/admin/users" class="nav-link-item">
-      <i class="fa-solid fa-users"></i>Người dùng
-    </a>
-    <a href="/admin/community" class="nav-link-item">
-      <i class="fa-solid fa-globe"></i>Duyệt công thức
-    </a>
-    <a href="/admin/reports" class="nav-link-item">
-      <i class="fa-solid fa-flag"></i>Báo cáo vi phạm
-      <span th:if="${pendingReports > 0}" class="nav-badge" th:text="${pendingReports}"></span>
-    </a>
+  <div th:if="${saved}" class="alert alert-success rounded-3 mb-3">
+    <i class="fa-solid fa-circle-check me-1"></i><span th:text="${saved}"></span>
   </div>
 
-  <div class="nav-right">
-    <span class="nav-clock" id="clock"></span>
-    <div class="nav-sep"></div>
-    <div class="nav-admin">
-      <div class="nav-admin-av"><i class="fa-solid fa-user-tie" style="font-size:11px;"></i></div>
-      <span class="nav-admin-name">Quản trị viên</span>
-    </div>
-    <form th:action="@{/logout}" method="post">
-      <button type="submit" class="nav-logout">
-        <i class="fa-solid fa-arrow-right-from-bracket"></i>Đăng xuất
-      </button>
-    </form>
-  </div>
-</nav>
-
-<!-- ═══════════════════ CONTENT ═════════════════════════════════ -->
-<div class="page-wrap">
-
-  <div class="page-head">
-    <div>
-      <div class="page-title">Bảng điều khiển</div>
-      <div class="page-sub">Theo dõi hoạt động và số liệu quan trọng của nền tảng</div>
-    </div>
-  </div>
-
-  <!-- Metric row 1 -->
-  <div class="metric-grid mb-3">
-    <div class="mc mc-indigo">
-      <div class="mc-icon"><i class="fa-solid fa-users"></i></div>
-      <div class="mc-val" th:text="${totalUsers}">0</div>
-      <div class="mc-lbl">Người dùng</div>
-      <div class="mc-bar"></div>
-    </div>
-    <div class="mc mc-purple">
-      <div class="mc-icon"><i class="fa-solid fa-utensils"></i></div>
-      <div class="mc-val" th:text="${totalRecipes}">0</div>
-      <div class="mc-lbl">Tổng công thức</div>
-      <div class="mc-bar"></div>
-    </div>
-    <div class="mc mc-teal">
-      <div class="mc-icon"><i class="fa-solid fa-calendar-days"></i></div>
-      <div class="mc-val" th:text="${totalMealPlans}">0</div>
-      <div class="mc-lbl">Kế hoạch bữa ăn</div>
-      <div class="mc-bar"></div>
-    </div>
-    <div class="mc mc-blue">
-      <div class="mc-icon"><i class="fa-solid fa-star"></i></div>
-      <div class="mc-val" th:text="${totalReviews}">0</div>
-      <div class="mc-lbl">Đánh giá</div>
-      <div class="mc-bar"></div>
-    </div>
-  </div>
-
-  <!-- Metric row 2 -->
-  <div class="metric-grid mb-4">
-    <div class="mc mc-amber">
-      <div class="mc-icon"><i class="fa-solid fa-clock"></i></div>
-      <div class="mc-val" th:text="${pending}">0</div>
-      <div class="mc-lbl">Công thức chờ duyệt</div>
-      <div class="mc-bar"></div>
-    </div>
-    <div class="mc mc-green">
-      <div class="mc-icon"><i class="fa-solid fa-circle-check"></i></div>
-      <div class="mc-val" th:text="${approved}">0</div>
-      <div class="mc-lbl">Đã duyệt</div>
-      <div class="mc-bar"></div>
-    </div>
-    <div class="mc mc-red">
-      <div class="mc-icon"><i class="fa-solid fa-circle-xmark"></i></div>
-      <div class="mc-val" th:text="${rejected}">0</div>
-      <div class="mc-lbl">Từ chối</div>
-      <div class="mc-bar"></div>
-    </div>
-    <div class="mc mc-slate">
-      <div class="mc-icon"><i class="fa-solid fa-flag"></i></div>
-      <div class="mc-val" th:text="${pendingReports}">0</div>
-      <div class="mc-lbl">Báo cáo chờ xử lý</div>
-      <div class="mc-bar"></div>
-    </div>
-  </div>
-
-  <!-- Charts -->
-  <div class="row g-4 mb-4">
-    <div class="col-lg-8">
-      <div class="sc h-100">
-        <div class="sc-head">
-          <div>
-            <div class="sc-title">Tăng trưởng theo tháng</div>
-            <div class="sc-sub">Người dùng mới và công thức mới trong 6 tháng gần nhất</div>
-          </div>
-        </div>
-        <div class="sc-body"><div class="chart-wrap"><canvas id="growthChart"></canvas></div></div>
+  <section class="panel mb-3">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Tùy chỉnh giao diện người dùng</div>
+        <div class="panel-sub">Nội dung banner trang chủ, banner Vòng Bếp và logo tab trình duyệt.</div>
       </div>
     </div>
-    <div class="col-lg-4">
-      <div class="sc h-100">
-        <div class="sc-head">
-          <div>
-            <div class="sc-title">Tỉ lệ duyệt</div>
-            <div class="sc-sub">Phân bổ trạng thái công thức</div>
-          </div>
+    <div class="panel-body">
+      <form class="row g-3" th:action="@{/admin/site-settings}" method="post" th:object="${siteSettingsForm}">
+        <div class="col-md-4">
+          <label class="form-label">Tiêu đề banner trang chủ</label>
+          <input class="form-control" th:field="*{bannerTitle}">
         </div>
-        <div class="sc-body d-flex flex-column align-items-center">
-          <div class="chart-wrap w-100"><canvas id="donutChart"></canvas></div>
-          <div class="d-flex gap-4 mt-3">
-            <div class="text-center">
-              <div style="font-weight:700;font-size:16px;" th:text="${approved}"></div>
-              <div style="font-size:11px;color:var(--text-3);margin-top:3px;display:flex;align-items:center;gap:4px;">
-                <span class="dot d-green"></span>Đã duyệt
-              </div>
-            </div>
-            <div class="text-center">
-              <div style="font-weight:700;font-size:16px;" th:text="${pending}"></div>
-              <div style="font-size:11px;color:var(--text-3);margin-top:3px;display:flex;align-items:center;gap:4px;">
-                <span class="dot d-amber"></span>Chờ duyệt
-              </div>
-            </div>
-            <div class="text-center">
-              <div style="font-weight:700;font-size:16px;" th:text="${rejected}"></div>
-              <div style="font-size:11px;color:var(--text-3);margin-top:3px;display:flex;align-items:center;gap:4px;">
-                <span class="dot d-red"></span>Từ chối
-              </div>
-            </div>
+        <div class="col-md-8">
+          <label class="form-label">Mô tả banner trang chủ</label>
+          <input class="form-control" th:field="*{bannerSubtitle}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Ảnh banner trang chủ</label>
+          <input class="form-control" th:field="*{bannerImageUrl}" placeholder="https://...">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Logo tab / favicon</label>
+          <input class="form-control" th:field="*{logoUrl}" placeholder="/favicon.svg hoặc https://...">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Tiêu đề banner Vòng Bếp</label>
+          <input class="form-control" th:field="*{circleBannerTitle}">
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">Mô tả banner Vòng Bếp</label>
+          <input class="form-control" th:field="*{circleBannerSubtitle}">
+        </div>
+        <div class="col-12 text-end">
+          <button class="btn-a bt-green border-0" type="submit">
+            <i class="fa-solid fa-floppy-disk"></i>Lưu giao diện
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="metric-grid">
+    <article class="metric-card metric-teal">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-users"></i></div>
+        <span class="metric-tag">Users</span>
+      </div>
+      <div class="metric-value" th:text="${totalUsers}">0</div>
+      <div class="metric-label">Người dùng</div>
+    </article>
+    <article class="metric-card metric-blue">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-utensils"></i></div>
+        <span class="metric-tag">Recipes</span>
+      </div>
+      <div class="metric-value" th:text="${totalRecipes}">0</div>
+      <div class="metric-label">Tổng công thức</div>
+    </article>
+    <article class="metric-card metric-lime">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-calendar-days"></i></div>
+        <span class="metric-tag">Plans</span>
+      </div>
+      <div class="metric-value" th:text="${totalMealPlans}">0</div>
+      <div class="metric-label">Kế hoạch bữa ăn</div>
+    </article>
+    <article class="metric-card metric-amber">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-star"></i></div>
+        <span class="metric-tag">Reviews</span>
+      </div>
+      <div class="metric-value" th:text="${totalReviews}">0</div>
+      <div class="metric-label">Đánh giá</div>
+    </article>
+  </section>
+
+  <section class="metric-grid">
+    <article class="metric-card metric-amber">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-clock"></i></div>
+        <span class="metric-tag">Active</span>
+      </div>
+      <div class="metric-value" th:text="${activeUsers}">0</div>
+      <div class="metric-label">Tài khoản hoạt động</div>
+    </article>
+    <article class="metric-card metric-green">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-lock"></i></div>
+        <span class="metric-tag">Blocked</span>
+      </div>
+      <div class="metric-value" th:text="${blockedUsers}">0</div>
+      <div class="metric-label">Tài khoản bị khóa</div>
+    </article>
+    <article class="metric-card metric-red">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-ban"></i></div>
+        <span class="metric-tag">Banned</span>
+      </div>
+      <div class="metric-value" th:text="${bannedUsers}">0</div>
+      <div class="metric-label">Tài khoản cấm vĩnh viễn</div>
+    </article>
+    <article class="metric-card metric-rose">
+      <div class="metric-top">
+        <div class="metric-icon"><i class="fa-solid fa-flag"></i></div>
+        <span class="metric-tag">Reports</span>
+      </div>
+      <div class="metric-value" th:text="${pendingReports}">0</div>
+      <div class="metric-label">Báo cáo chờ xử lý</div>
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Tăng trưởng 6 tháng gần nhất</div>
+          <div class="panel-sub">So sánh người dùng mới và công thức mới</div>
+        </div>
+        <span class="pill p-blue"><i class="fa-solid fa-chart-line"></i> Monthly</span>
+      </div>
+      <div class="panel-body">
+        <div class="chart-box">
+          <canvas id="growthChart"></canvas>
+          <div class="chart-fallback" id="growthFallback">Không tải được thư viện biểu đồ. Kiểm tra kết nối CDN hoặc mạng nội bộ.</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Tình trạng tài khoản</div>
+          <div class="panel-sub">Tỉ lệ tài khoản theo trạng thái hoạt động</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="chart-box compact">
+          <canvas id="statusChart"></canvas>
+          <div class="chart-fallback" id="statusFallback">Không tải được biểu đồ trạng thái.</div>
+        </div>
+        <div class="status-list">
+          <div class="status-item" style="--status:#16a34a;--pct:0%;" id="activeBar">
+            <span class="status-dot"></span>
+            <span class="status-name">Hoạt động</span>
+            <span class="status-value" th:text="${activeUsers}">0</span>
+            <div class="status-track"><div class="status-fill"></div></div>
+          </div>
+          <div class="status-item" style="--status:#f59e0b;--pct:0%;" id="blockedBar">
+            <span class="status-dot"></span>
+            <span class="status-name">Bị khóa</span>
+            <span class="status-value" th:text="${blockedUsers}">0</span>
+            <div class="status-track"><div class="status-fill"></div></div>
+          </div>
+          <div class="status-item" style="--status:#ef4444;--pct:0%;" id="bannedBar">
+            <span class="status-dot"></span>
+            <span class="status-name">Bị cấm</span>
+            <span class="status-value" th:text="${bannedUsers}">0</span>
+            <div class="status-track"><div class="status-fill"></div></div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </article>
+  </section>
 
-  <!-- Bottom tables -->
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <div class="sc">
-        <div class="sc-head">
-          <div>
-            <div class="sc-title">Công thức yêu thích nhất</div>
-            <div class="sc-sub">Dựa trên lượt yêu thích và điểm đánh giá</div>
-          </div>
+  <section class="content-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Công thức được yêu thích nhất</div>
+          <div class="panel-sub">Xếp hạng theo lượt yêu thích và điểm đánh giá</div>
         </div>
+      </div>
+      <div class="table-responsive">
         <table class="dt">
           <thead>
-            <tr>
-              <th>Hạng</th><th>Công thức</th>
-              <th class="text-center">Yêu thích</th>
-              <th class="text-center">Đánh giá</th>
-              <th class="text-center">Sao TB</th>
-            </tr>
+          <tr>
+            <th>Hạng</th>
+            <th>Công thức</th>
+            <th class="text-center">Yêu thích</th>
+            <th class="text-center">Đánh giá</th>
+            <th class="text-center">Sao TB</th>
+          </tr>
           </thead>
           <tbody>
-            <tr th:each="r, i : ${topRecipes}">
-              <td>
-                <span class="rank" th:classappend="${i.index==0} ? 'r1' : (${i.index==1} ? 'r2' : (${i.index==2} ? 'r3' : 'rn'))"
-                      th:text="${i.index+1}"></span>
-              </td>
-              <td>
-                <div class="d-flex align-items-center gap-2">
-                  <img th:src="${r.image_url}" class="img-recipe" alt="">
-                  <span style="font-weight:500;font-size:13px;" th:text="${r.title}"></span>
-                </div>
-              </td>
-              <td class="text-center" style="font-weight:700;color:#ef4444;" th:text="${r.fav_count}"></td>
-              <td class="text-center" style="color:var(--text-3);" th:text="${r.review_count}"></td>
-              <td class="text-center" style="font-weight:600;">
-                <i class="fa-solid fa-star" style="color:#f59e0b;font-size:11px;"></i>
-                <span th:text="${#numbers.formatDecimal(r.avg_rating,1,1)}"></span>
-              </td>
-            </tr>
-            <tr th:if="${topRecipes == null or #lists.isEmpty(topRecipes)}">
-              <td colspan="5" style="text-align:center;padding:32px;color:var(--text-3);">Chưa có dữ liệu</td>
-            </tr>
+          <tr th:each="r, i : ${topRecipes}">
+            <td>
+              <span class="rank"
+                    th:classappend="${i.index == 0} ? 'rank-1' : (${i.index == 1} ? 'rank-2' : (${i.index == 2} ? 'rank-3' : 'rank-n'))"
+                    th:text="${i.index + 1}">1</span>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img class="recipe-thumb"
+                     th:src="${r.image_url != null and not #strings.isEmpty(r.image_url) ? r.image_url : '/images/default-recipe.jpg'}"
+                     alt="">
+                <span style="font-weight:700;font-size:13px;color:#334155;" th:text="${r.title}">Tên công thức</span>
+              </div>
+            </td>
+            <td class="text-center" style="font-weight:800;color:#be123c;" th:text="${r.fav_count}">0</td>
+            <td class="text-center" style="color:#64748b;" th:text="${r.review_count}">0</td>
+            <td class="text-center" style="font-weight:800;color:#92400e;">
+              <i class="fa-solid fa-star" style="color:#f59e0b;font-size:11px;"></i>
+              <span th:text="${#numbers.formatDecimal(r.avg_rating, 1, 1)}">0.0</span>
+            </td>
+          </tr>
+          <tr th:if="${topRecipes == null or #lists.isEmpty(topRecipes)}">
+            <td colspan="5" class="empty-row">Chưa có dữ liệu công thức nổi bật.</td>
+          </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </article>
 
-    <div class="col-lg-5">
-      <div class="sc">
-        <div class="sc-head">
-          <div>
-            <div class="sc-title">Người dùng mới đăng ký</div>
-            <div class="sc-sub">5 tài khoản gần nhất</div>
-          </div>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Người dùng mới</div>
+          <div class="panel-sub">5 tài khoản đăng ký gần nhất</div>
         </div>
+      </div>
+      <div class="table-responsive">
         <table class="dt">
           <thead>
-            <tr><th>Người dùng</th><th class="text-center">Vai trò</th><th>Ngày đăng ký</th></tr>
+          <tr>
+            <th>Người dùng</th>
+            <th class="text-center">Vai trò</th>
+            <th>Ngày đăng ký</th>
+          </tr>
           </thead>
           <tbody>
-            <tr th:each="u : ${recentUsers}">
-              <td>
-                <div class="d-flex align-items-center gap-2">
-                  <img th:src="${u.avatarUrl}" class="av av-sm" alt="">
-                  <div>
-                    <div style="font-weight:600;font-size:13px;" th:text="${u.fullName}"></div>
-                    <div style="font-size:11px;color:var(--text-3);" th:text="${u.email}"></div>
-                  </div>
+          <tr th:each="u : ${recentUsers}">
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img th:if="${u.avatarUrl != null and not #strings.isEmpty(u.avatarUrl)}"
+                     th:src="${u.avatarUrl}" class="user-avatar" alt="">
+                <span th:unless="${u.avatarUrl != null and not #strings.isEmpty(u.avatarUrl)}" class="avatar-fallback">
+                  <i class="fa-solid fa-user"></i>
+                </span>
+                <div>
+                  <div style="font-weight:800;font-size:13px;color:#334155;" th:text="${u.fullName}">Tên người dùng</div>
+                  <div style="font-size:11px;color:#94a3b8;" th:text="${u.email}">email@example.com</div>
                 </div>
-              </td>
-              <td class="text-center">
-                <span class="pill p-purple" th:if="${u.role == 'ADMIN'}">Quản trị</span>
-                <span class="pill p-slate"  th:if="${u.role == 'USER'}">Người dùng</span>
-              </td>
-              <td style="color:var(--text-3);font-size:12.5px;"
-                  th:text="${#temporals.format(u.createdAt.toLocalDateTime(),'dd/MM/yyyy')}"></td>
-            </tr>
+              </div>
+            </td>
+            <td class="text-center">
+              <span class="pill p-purple" th:if="${u.role == 'ADMIN'}">Quản trị</span>
+              <span class="pill p-slate" th:unless="${u.role == 'ADMIN'}">Người dùng</span>
+            </td>
+            <td style="color:#64748b;font-size:12.5px;"
+                th:text="${u.createdAt != null ? #temporals.format(u.createdAt.toLocalDateTime(), 'dd/MM/yyyy') : '-'}">-</td>
+          </tr>
+          <tr th:if="${recentUsers == null or #lists.isEmpty(recentUsers)}">
+            <td colspan="3" class="empty-row">Chưa có người dùng mới.</td>
+          </tr>
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
+    </article>
+  </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <script th:inline="javascript">
-  function tick(){ document.getElementById('clock').textContent = new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}); }
-  tick(); setInterval(tick,1000);
-
-  const months     = /*[[${months}]]*/     [];
-  const newUsers   = /*[[${newUsers}]]*/   [];
+  const months = /*[[${months}]]*/ [];
+  const newUsers = /*[[${newUsers}]]*/ [];
   const newRecipes = /*[[${newRecipes}]]*/ [];
-  const approved   = /*[[${approved}]]*/   0;
-  const pending    = /*[[${pending}]]*/    0;
-  const rejected   = /*[[${rejected}]]*/   0;
+  const activeUsers = Number(/*[[${activeUsers}]]*/ 0);
+  const blockedUsers = Number(/*[[${blockedUsers}]]*/ 0);
+  const bannedUsers = Number(/*[[${bannedUsers}]]*/ 0);
+  const accountStatusTotal = activeUsers + blockedUsers + bannedUsers;
 
-  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
-  Chart.defaults.color = '#9ca3af';
+  function showFallback(canvasId, fallbackId) {
+    const canvas = document.getElementById(canvasId);
+    const fallback = document.getElementById(fallbackId);
+    if (canvas) canvas.style.display = 'none';
+    if (fallback) fallback.style.display = 'flex';
+  }
 
-  new Chart(document.getElementById('growthChart'),{
-    type:'line',
-    data:{
-      labels:months,
-      datasets:[
-        { label:'Người dùng mới', data:newUsers,   borderColor:'#6366f1', backgroundColor:'rgba(99,102,241,.08)',  fill:true, tension:.4, pointRadius:4, pointBackgroundColor:'#6366f1' },
-        { label:'Công thức mới',  data:newRecipes, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.08)', fill:true, tension:.4, pointRadius:4, pointBackgroundColor:'#10b981' }
-      ]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ position:'top', labels:{ boxWidth:10, usePointStyle:true, pointStyle:'circle', font:{size:12} } } },
-      scales:{ y:{ beginAtZero:true, ticks:{stepSize:1}, grid:{color:'#f1f5f9'} }, x:{ grid:{color:'#f1f5f9'} } }
-    }
-  });
+  function setStatusBar(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const pct = accountStatusTotal > 0 ? Math.round((value / accountStatusTotal) * 100) : 0;
+    el.style.setProperty('--pct', pct + '%');
+  }
 
-  new Chart(document.getElementById('donutChart'),{
-    type:'doughnut',
-    data:{ labels:['Đã duyệt','Chờ duyệt','Từ chối'], datasets:[{ data:[approved,pending,rejected], backgroundColor:['#10b981','#f59e0b','#ef4444'], borderWidth:0, hoverOffset:4 }] },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'70%', plugins:{ legend:{display:false} } }
-  });
+  setStatusBar('activeBar', activeUsers);
+  setStatusBar('blockedBar', blockedUsers);
+  setStatusBar('bannedBar', bannedUsers);
+
+  if (window.Chart) {
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    new Chart(document.getElementById('growthChart'), {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            type: 'line',
+            label: 'Người dùng mới',
+            data: newUsers,
+            borderColor: '#0f766e',
+            backgroundColor: 'rgba(15, 118, 110, .12)',
+            borderWidth: 3,
+            pointRadius: 4,
+            pointBackgroundColor: '#0f766e',
+            tension: .35,
+            fill: true
+          },
+          {
+            label: 'Công thức mới',
+            data: newRecipes,
+            backgroundColor: '#93c5fd',
+            borderRadius: 8,
+            maxBarThickness: 34
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 8,
+              font: { size: 12, weight: 700 }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            padding: 12,
+            titleFont: { size: 13, weight: 800 },
+            bodyFont: { size: 12 }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            grid: { color: '#edf2f7' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Hoạt động', 'Bị khóa', 'Bị cấm'],
+        datasets: [{
+          data: accountStatusTotal > 0 ? [activeUsers, blockedUsers, bannedUsers] : [1],
+          backgroundColor: accountStatusTotal > 0 ? ['#16a34a', '#f59e0b', '#ef4444'] : ['#e2e8f0'],
+          borderColor: '#fff',
+          borderWidth: 4,
+          hoverOffset: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            enabled: accountStatusTotal > 0,
+            backgroundColor: '#0f172a',
+            padding: 12
+          }
+        }
+      }
+    });
+  } else {
+    showFallback('growthChart', 'growthFallback');
+    showFallback('statusChart', 'statusFallback');
+  }
 </script>
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<div th:replace="~{fragments/admin-navbar :: adminClockScript}"></div>
+</body>
+</html>

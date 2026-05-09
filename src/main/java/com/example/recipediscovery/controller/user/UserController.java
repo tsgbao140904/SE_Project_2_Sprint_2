@@ -2,9 +2,10 @@ package com.example.recipediscovery.controller.user;
 
 import com.example.recipediscovery.dto.SessionUser;
 import com.example.recipediscovery.model.Recipe;
-import com.example.recipediscovery.model.UserCategory;
-import com.example.recipediscovery.repository.RecipeRepository;
+import com.example.recipediscovery.service.CollectionService;
+import com.example.recipediscovery.service.KitchenCircleService;
 import com.example.recipediscovery.service.RecipeService;
+import com.example.recipediscovery.service.TagService;
 import com.example.recipediscovery.service.UserCategoryService;
 import jakarta.servlet.http.HttpSession;
 import org.hibernate.Hibernate;
@@ -29,15 +30,21 @@ public class UserController {
     // ============================== DEPENDENCIES ==============================
     private final RecipeService recipeService;
     private final UserCategoryService userCategoryService;
-    private final RecipeRepository recipeRepository;
+    private final KitchenCircleService kitchenCircleService;
+    private final TagService tagService;
+    private final CollectionService collectionService;
 
     // ============================== CONSTRUCTOR ==============================
     public UserController(RecipeService recipeService,
                           UserCategoryService userCategoryService,
-                          RecipeRepository recipeRepository) {
+                          KitchenCircleService kitchenCircleService,
+                          TagService tagService,
+                          CollectionService collectionService) {
         this.recipeService = recipeService;
         this.userCategoryService = userCategoryService;
-        this.recipeRepository = recipeRepository;
+        this.kitchenCircleService = kitchenCircleService;
+        this.tagService = tagService;
+        this.collectionService = collectionService;
     }
 
     // ============================== PAGE ROUTES ==============================
@@ -47,7 +54,7 @@ public class UserController {
      */
     @GetMapping("/app/home")
     public String home(@RequestParam(required = false) String q,
-                       @RequestParam(name = "userCategoryId", required = false) Long categoryId,
+                       @RequestParam(name = "tagId", required = false) Long tagId,
                        HttpSession session,
                        Model model) {
 
@@ -56,10 +63,22 @@ public class UserController {
             return "redirect:/login";
         }
 
-        model.addAttribute("categories", userCategoryService.getByUser(su.getId()));
-        model.addAttribute("recipes", recipeService.searchUserRecipes(su.getId(), q, categoryId));
+        List<Recipe> recipes = recipeService.searchUserRecipes(su.getId(), q, tagId);
+        var collections = collectionService.getByUser(su.getId());
+        java.util.Map<Long, Long> countMap = new java.util.HashMap<>();
+        for (var c : collections) {
+            countMap.put(c.getId(), collectionService.countRecipes(c.getId()));
+        }
+
+        model.addAttribute("categories", tagService.getActiveTags());
+        model.addAttribute("allTags", tagService.getActiveTags());
+        model.addAttribute("recipes", recipes);
+        model.addAttribute("recipeTagMap", recipeService.getTagMap(recipes));
+        model.addAttribute("collections", collections);
+        model.addAttribute("recipeCounts", countMap);
+        model.addAttribute("searchSuggestions", recipeService.getRecipeSearchSuggestions(su.getId()).stream().map(Recipe::getTitle).distinct().toList());
         model.addAttribute("keyword", q);
-        model.addAttribute("userCategoryId", categoryId);
+        model.addAttribute("tagId", tagId);
 
         return "user/home";
     }
@@ -78,7 +97,7 @@ public class UserController {
     /**
      * API gợi ý công thức phù hợp
      * Chỉ trả về công thức có calo ≤ nhu cầu người dùng (tối đa bằng calo đã tính)
-     * Ưu tiên: công thức cá nhân → nếu không có thì lấy từ cộng đồng đã duyệt
+     * Ưu tiên theo Vòng Bếp: công thức cá nhân + công thức được chia sẻ riêng tư
      * Sắp xếp theo gần nhất (cao nhất nhưng vẫn ≤ calo mục tiêu)
      */
     /**
@@ -102,18 +121,9 @@ public class UserController {
         Long userId = su.getId();
         int offset = page * size;
 
-        // 1. Lấy tất cả công thức phù hợp (cá nhân + cộng đồng)
-        List<Recipe> allMatches = new ArrayList<>();
-
-        // Công thức cá nhân
-        allMatches.addAll(recipeRepository.findByUserId(userId).stream()
+        // Vòng Bếp: công thức cá nhân + công thức được chia sẻ riêng tư.
+        List<Recipe> allMatches = new ArrayList<>(kitchenCircleService.getFeed(userId, null).stream()
                 .filter(r -> r.getCalories() != null && r.getCalories() <= calo)
-                .toList());
-
-        // Công thức cộng đồng (loại trùng với cá nhân)
-        allMatches.addAll(recipeRepository.findByShareStatusAndIsPublic("APPROVED", 1).stream()
-                .filter(r -> r.getCalories() != null && r.getCalories() <= calo)
-                .filter(r -> allMatches.stream().noneMatch(m -> m.getId().equals(r.getId())))
                 .toList());
 
         // Sắp xếp: calo cao nhất trước (gần nhu cầu nhất)

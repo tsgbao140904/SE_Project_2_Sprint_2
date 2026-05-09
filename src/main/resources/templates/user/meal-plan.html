@@ -1,418 +1,383 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:replace="~{fragments/user-navbar :: head('Kế hoạch bữa ăn • Recipe Discovery')}">
     <meta charset="UTF-8">
-    <title>Kế hoạch bữa ăn • Recipe Discovery</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <style>
-        body {
-            background: #f5f5f7;
-            font-family: system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-        }
-
-        /* ==================== NAVBAR ==================== */
-        .navbar-custom {
-            background: linear-gradient(90deg, #22c55e, #16a34a, #15803d);
-            padding: 10px 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-            backdrop-filter: blur(8px);
-        }
-        .navbar-brand {
-            letter-spacing: .7px;
-            font-size: 20px;
-            font-weight: 700;
-            color: white !important;
-        }
-        .nav-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: none;
-            font-size: 18px;
-            transition: 0.25s;
-        }
-        .nav-icon:hover {
-            background: rgba(255,255,255,0.25);
-            transform: translateY(-2px);
-        }
-
-        /* ==================== SIDEBAR ==================== */
-        .sidebar-card {
-            background: linear-gradient(180deg, #f7e9dd 0%, #e7d5c9 100%);
-            border-radius: 18px;
-            box-shadow: 0 14px 35px rgba(0,0,0,0.15);
-            padding: 20px 15px;
-        }
-        .sidebar-title {
-            font-weight: 700;
-            color: #92400e;
-            text-align: center;
-            margin-bottom: 16px;
-            font-size: 17px;
-        }
-        .sidebar-item-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            border-radius: 12px;
-            padding: 10px 14px;
-            border: none;
-            background: transparent;
-            color: #4b301f;
-            font-size: 15px;
-            font-weight: 500;
-            transition: 0.2s;
-            margin-bottom: 6px;
-        }
-        .sidebar-item-btn:hover {
-            background: rgba(255,255,255,0.8);
-            transform: translateX(3px);
-        }
-        .sidebar-item-btn.active {
-            background: #4caf50;
-            color: white;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            font-weight: 600;
-        }
-        .sidebar-item-btn .icon {
-            width: 28px;
-            height: 28px;
-            background: rgba(255,255,255,0.8);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-
-        /* ==================== TRANG TRÍ LỊCH BỮA ĂN ==================== */
-        .meal-time-card {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
-            padding: 20px;
-            text-align: center;
-            transition: transform 0.3s;
-        }
-        .meal-time-card:hover {
-            transform: translateY(-8px);
-        }
-        .meal-time-card h5 {
-            font-weight: 700;
-            color: #15803d;
-            margin-bottom: 8px;
-            font-size: 1.2rem;
-        }
-        .meal-time-card .time {
-            font-size: 0.9rem;
-            color: #6b7280;
-        }
-
-        .meal-badge {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: linear-gradient(135deg, #f0fdf4, #e6f4ea);
-            border-radius: 16px;
-            padding: 10px 14px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-            transition: all 0.3s;
-            cursor: pointer;
-            border: 2px solid #a7f3d0;
-        }
-        .meal-badge:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
-            border-color: #4caf50;
-        }
-        .meal-badge img {
-            width: 54px;
-            height: 54px;
-            object-fit: cover;
-            border-radius: 12px;
-            border: 2px solid white;
-        }
-        .meal-badge .title {
-            font-weight: 600;
-            font-size: 14px;
-            line-height: 1.4;
-            flex: 1;
-            text-align: left;
-        }
-        .meal-badge .btn-sm {
-            font-size: 12px;
-            padding: 4px 8px;
-        }
-
-        .day-row {
-            transition: background 0.3s;
-        }
-        .day-row:hover {
-            background: #f0fdf4;
-        }
-
-        .day-col {
-            font-weight: 700;
-            color: #1f2937;
-        }
-        .day-col.monday { background: #e0f2fe; }
-        .day-col.tuesday { background: #fef3c7; }
-        .day-col.wednesday { background: #e0f7fa; }
-        .day-col.thursday { background: #f3e8ff; }
-        .day-col.friday { background: #ecfdf5; }
-        .day-col.saturday { background: #fef3f8; }
-        .day-col.sunday { background: #f0fdf4; }
-    </style>
+    <title>Kế hoạch bữa ăn</title>
 </head>
+<style>
+    .meal-dashboard {
+        display: grid;
+        grid-template-columns: 1.2fr .8fr;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+    .meal-summary-panel {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 20px 22px;
+        box-shadow: 0 12px 28px rgba(15,23,42,.07);
+    }
+    .meal-summary-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+    .meal-summary-text {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+    }
+    .meal-summary-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+    }
+    .meal-stat {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px;
+        background: #f8fafc;
+    }
+    .meal-stat strong {
+        display: block;
+        color: #0f172a;
+        font-size: 20px;
+        line-height: 1;
+        margin-bottom: 5px;
+    }
+    .meal-stat span { color: #64748b; font-size: 12px; font-weight: 700; }
+    .meal-time-card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        box-shadow: none;
+        padding: 15px 16px;
+        text-align: left;
+        transition: border-color .18s, box-shadow .18s;
+    }
+    .meal-time-card:hover { border-color: #99f6e4; box-shadow: 0 10px 28px rgba(15,23,42,.08); }
+    .meal-time-card .time-icon {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        background: #f0fdfa;
+        color: #0f766e;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+    .meal-time-card h6 { font-weight: 800; color: #0f172a; margin-bottom: 2px; }
+    .meal-time-card .time { font-size: 12.5px; color: #64748b; }
+
+    .meal-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 8px 10px;
+        box-shadow: 0 4px 14px rgba(15,23,42,.06);
+        transition: border-color .18s, box-shadow .18s;
+        cursor: pointer;
+        border: 1px solid #e2e8f0;
+    }
+    .meal-badge:hover {
+        box-shadow: 0 10px 24px rgba(15,23,42,.10);
+        border-color: #14b8a6;
+    }
+    .meal-badge img {
+        width: 44px; height: 44px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 2px solid #fff;
+        flex-shrink: 0;
+    }
+    .meal-badge .title {
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 1.35;
+        flex: 1;
+        text-align: left;
+        color: var(--gray-800);
+    }
+    .day-col { font-weight: 800; color: #0f172a; font-size: 13px; white-space: nowrap; text-align:left; }
+    .day-row td { padding: 12px 8px !important; vertical-align: middle; border-top:1px solid #f1f5f9; }
+    .day-row:hover { background: #f8fafc; }
+    .meal-plan-table { min-width: 720px; }
+    .meal-add-btn {
+      width: 36px; height: 36px; padding: 0;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f766e;
+      border: 1px dashed #99f6e4;
+      transition: all .15s;
+    }
+    .meal-add-btn:hover {
+      background: #f0fdfa;
+      border-color: #14b8a6;
+    }
+    .meal-plan-table thead th {
+      color:#475569;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      font-weight:800;
+      border-bottom:1px solid #e2e8f0;
+      padding-bottom:14px;
+    }
+    .recipe-picker-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      height: 100%;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .recipe-picker-card:hover { border-color:#14b8a6; box-shadow:0 14px 34px rgba(15,23,42,.10); }
+    .recipe-picker-card img { width:100%; height:132px; object-fit:cover; display:block; }
+    @media (max-width: 991.98px) {
+      .meal-dashboard { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 575.98px) {
+      .meal-badge { padding: 6px 8px; }
+      .meal-badge img { width: 36px; height: 36px; }
+      .meal-badge .title { font-size: 12px; }
+    }
+</style>
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom position-relative">
-    <div class="container-fluid px-3">
-        <a class="navbar-brand" th:href="@{/app/home}">Recipe Discovery</a>
+<div th:replace="~{fragments/user-navbar :: navbar('meal-plan')}"></div>
 
-        <div class="d-flex align-items-center gap-2">
-            <button class="nav-icon" title="Chế độ sáng/tối"><i class="bi bi-sun-fill"></i></button>
-            <button class="nav-icon" title="Thông báo"><i class="bi bi-bell-fill"></i></button>
-            <button class="nav-icon" title="Tin nhắn"><i class="bi bi-chat-dots-fill"></i></button>
+<main class="page-main">
+    <div class="page-shell">
+    <div class="container py-4">
 
-            <div class="dropdown">
-                <button class="nav-icon dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow">
-                    <li class="dropdown-item-text px-3">
-                        <strong th:text="${session.USER.fullName}">User</strong><br>
-                        <small class="text-muted" th:text="${session.USER.email}"></small>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <form th:action="@{/logout}" method="post">
-                            <button class="dropdown-item text-danger" type="submit">Đăng xuất</button>
-                        </form>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container-fluid">
-    <div class="row gx-4 mt-2">
-
-        <!-- SIDEBAR -->
-        <div class="col-md-3 col-lg-2 mb-3">
-            <div class="sidebar-card">
-                <div class="sidebar-title">MỤC LỤC</div>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/home'">
-                    <span class="icon"><i class="bi bi-house-door-fill"></i></span>
-                    <span class="label">Công thức cá nhân</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/community'">
-                    <span class="icon"><i class="bi bi-people-fill"></i></span>
-                    <span class="label">Công thức cộng đồng</span>
-                </button>
-
-                <button class="sidebar-item-btn active" onclick="location.href='/app/meal-plan'">
-                    <span class="icon"><i class="bi bi-calendar3"></i></span>
-                    <span class="label">Kế hoạch bữa ăn</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/categories'">
-                    <span class="icon"><i class="bi bi-rocket-takeoff-fill"></i></span>
-                    <span class="label">Chế độ ăn của tôi</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/nutrition-calculator'">
-                    <span class="icon"><i class="bi bi-calculator-fill"></i></span>
-                    <span class="label">Tính toán dinh dưỡng</span>
-                </button>
-
-                <div class="d-flex justify-content-between align-items-center mt-4 pt-2 border-top border-warning-subtle">
-                    <small class="text-muted">Tổng công thức:</small>
-                    <span class="badge bg-success fs-6" th:text="${#lists.size(recipes)}">0</span>
+        <div class="page-header">
+            <div class="d-flex align-items-center">
+                <span class="page-icon-bg"><i class="fa-regular fa-calendar-days"></i></span>
+                <div>
+                    <h1 class="page-title">Lịch ăn trong tuần</h1>
+                    <div class="page-subtitle">Sắp xếp bữa ăn theo ngày, theo dõi nhanh món đã lên lịch</div>
                 </div>
             </div>
+            <a th:href="@{/app/nutrition}" class="btn btn-outline-success rounded-pill px-4">
+                <i class="fa-solid fa-chart-line me-1"></i>Xem dinh dưỡng
+            </a>
         </div>
 
-        <!-- MAIN -->
-        <div class="col-md-9 col-lg-10">
+        <div th:if="${param.saved}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>Kế hoạch bữa ăn đã được cập nhật.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold mb-0 text-success">Kế hoạch bữa ăn</h4>
-                <div th:if="${param.saved}" class="alert alert-success alert-dismissible fade show" role="alert">
-                    ✅ Kế hoạch bữa ăn đã được cập nhật!
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                <span class="text-muted">Lên lịch trình bữa ăn cho tuần của bạn</span>
-            </div>
-
-            <!-- Thời gian các bữa -->
-            <div class="row g-3 mb-5">
-                <div class="col-md-3">
-                    <div class="meal-time-card">
-                        <h5><i class="bi bi-sunrise"></i> Bữa sáng</h5>
-                        <div class="time">07:00 – 09:00</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="meal-time-card">
-                        <h5><i class="bi bi-sun"></i> Bữa trưa</h5>
-                        <div class="time">11:00 – 13:00</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="meal-time-card">
-                        <h5><i class="bi bi-cloud-sun"></i> Bữa chiều</h5>
-                        <div class="time">15:00 – 17:00</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="meal-time-card">
-                        <h5><i class="bi bi-moon"></i> Bữa tối</h5>
-                        <div class="time">17:00 – 21:00</div>
-                    </div>
+        <section class="meal-dashboard">
+            <div class="meal-summary-panel">
+                <div class="meal-summary-title">Tổng quan kế hoạch</div>
+                <p class="meal-summary-text">Mỗi ô trong bảng là một bữa ăn. Chọn món từ công thức cá nhân hoặc Vòng Bếp để xây dựng lịch ăn thực tế hơn.</p>
+                <div class="meal-summary-stats">
+                    <div class="meal-stat"><strong>7</strong><span>ngày</span></div>
+                    <div class="meal-stat"><strong>4</strong><span>bữa/ngày</span></div>
+                    <div class="meal-stat"><strong th:text="${#lists.size(recipes)}">0</strong><span>món có thể chọn</span></div>
                 </div>
             </div>
+            <div class="meal-summary-panel">
+                <div class="meal-summary-title">Thao tác nhanh</div>
+                <p class="meal-summary-text mb-3">Quản lý công thức và kiểm tra dinh dưỡng ngay từ lịch ăn.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a th:href="@{/app/recipes/new}" class="btn btn-success rounded-pill px-3">
+                        <i class="fa-solid fa-plus me-1"></i>Thêm món
+                    </a>
+                    <a th:href="@{/app/nutrition}" class="btn btn-outline-success rounded-pill px-3">
+                        <i class="fa-solid fa-chart-line me-1"></i>Dinh dưỡng
+                    </a>
+                </div>
+            </div>
+        </section>
 
-            <!-- Lịch tuần -->
-            <div class="card shadow-lg border-0 rounded-4">
-                <div class="card-body p-4">
-                    <h5 class="card-title fw-bold text-success mb-4">Tuần này</h5>
+        <!-- Meal time cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="meal-time-card">
+                    <div class="time-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                    <h6 class="mb-0">Bữa sáng</h6>
+                    <div class="time">07:00 – 09:00</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="meal-time-card">
+                    <div class="time-icon"><i class="fa-solid fa-sun"></i></div>
+                    <h6 class="mb-0">Bữa trưa</h6>
+                    <div class="time">11:00 – 13:00</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="meal-time-card">
+                    <div class="time-icon"><i class="fa-solid fa-bowl-rice"></i></div>
+                    <h6 class="mb-0">Bữa chiều</h6>
+                    <div class="time">15:00 - 17:00</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="meal-time-card">
+                    <div class="time-icon"><i class="fa-solid fa-moon"></i></div>
+                    <h6 class="mb-0">Bữa tối</h6>
+                    <div class="time">17:00 – 21:00</div>
+                </div>
+            </div>
+        </div>
 
-                    <div class="table-responsive">
-                        <table class="table table-borderless text-center align-middle">
-                            <thead class="bg-light">
-                            <tr>
-                                <th style="width: 100px;">Ngày</th>
-                                <th>Bữa sáng</th>
-                                <th>Bữa trưa</th>
-                                <th>Bữa chiều</th>
-                                <th>Bữa tối</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr th:each="day, iter : ${days}" class="day-row">
-                                <td class="day-col"
-                                    th:classappend="${iter.index == 0 ? 'monday' : iter.index == 1 ? 'tuesday' : iter.index == 2 ? 'wednesday' : iter.index == 3 ? 'thursday' : iter.index == 4 ? 'friday' : iter.index == 5 ? 'saturday' : 'sunday'}"
-                                    th:text="${day}"></td>
+        <!-- Weekly table -->
+        <div class="content-card">
+            <h5 class="fw-bold text-success mb-4">
+                <i class="fa-solid fa-calendar-week me-2"></i>Lịch bữa ăn tuần này
+            </h5>
+            <div class="table-responsive table-soft-scroll">
+                <table class="table table-borderless text-center align-middle meal-plan-table">
+                    <thead>
+                        <tr>
+                            <th style="width:90px">Ngày</th>
+                            <th><i class="fa-solid fa-mug-hot text-warning me-1"></i>Sáng</th>
+                            <th><i class="fa-solid fa-sun text-warning me-1"></i>Trưa</th>
+                            <th><i class="fa-solid fa-cookie text-warning me-1"></i>Chiều</th>
+                            <th><i class="fa-solid fa-moon text-primary me-1"></i>Tối</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="day, iter : ${days}" class="day-row">
+                            <td class="day-col" th:text="${day}"></td>
 
-                                <td th:each="meal : ${mealTypes}">
-                                    <!-- Đã chọn -->
-                                    <div th:if="${planMap[iter.index+1][meal.key]}" class="meal-badge"
-                                         th:onclick="'window.location.href=\'/app/recipes/' + ${planMap[iter.index+1][meal.key].id} + '\''">
-                                        <img th:src="${planMap[iter.index+1][meal.key].imageUrl} ?: 'https://via.placeholder.com/54'"
-                                             alt="Món">
-                                        <!-- ✅ title fallback -->
-                                        <div class="title" th:text="${planMap[iter.index+1][meal.key].title} ?: 'Không tên'"></div>
-
-                                        <form th:action="@{/app/meal-plan/remove}" method="post" style="display:inline;"
-                                              th:onclick="event.stopPropagation()">
-                                            <input type="hidden" name="planId" th:value="${plan.id}"/>
-                                            <input type="hidden" name="dayOfWeek" th:value="${iter.index+1}"/>
-                                            <input type="hidden" name="mealType" th:value="${meal.key}"/>
-                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-
-                                    <!-- Chưa chọn -->
-                                    <div th:unless="${planMap[iter.index+1][meal.key]}">
-                                        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 py-2"
-                                                data-bs-toggle="modal" data-bs-target="#selectRecipeModal"
-                                                th:attr="data-day=${iter.index+1}, data-meal=${meal.key}">
-                                            <i class="bi bi-plus-lg"></i> Thêm
+                            <td th:each="meal : ${mealTypes}">
+                                <!-- Đã chọn món -->
+                                <div th:if="${planMap[iter.index+1][meal.key]}" class="meal-badge"
+                                     role="link" tabindex="0"
+                                     th:attr="data-href=@{/app/recipes/{id}(id=${planMap[iter.index+1][meal.key].id})}"
+                                     onclick="window.location.href=this.dataset.href"
+                                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href=this.dataset.href}">
+                                    <img th:src="${planMap[iter.index+1][meal.key].imageUrl} ?: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=96&h=96&fit=crop'"
+                                         alt="món ăn">
+                                    <div class="title" th:text="${planMap[iter.index+1][meal.key].title} ?: 'Không tên'"></div>
+                                    <form th:action="@{/app/meal-plan/remove}" method="post"
+                                          th:onclick="event.stopPropagation()">
+                                        <input type="hidden" name="planId" th:value="${plan.id}"/>
+                                        <input type="hidden" name="dayOfWeek" th:value="${iter.index+1}"/>
+                                        <input type="hidden" name="mealType" th:value="${meal.key}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2"
+                                                title="Xóa">
+                                            <i class="fa-solid fa-xmark"></i>
                                         </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                                    </form>
+                                </div>
 
-                    <div class="text-end mt-4">
-                        <form th:action="@{/app/meal-plan}" method="get" class="d-inline">
-                            <input type="hidden" name="saved" value="1">
-                            <button class="btn btn-success rounded-pill px-5 py-2 shadow-sm" type="submit">
-                                <i class="bi bi-save"></i> Lưu thay đổi
-                            </button>
-                        </form>
-                    </div>
+                                <!-- Chưa chọn -->
+                                <div th:unless="${planMap[iter.index+1][meal.key]}">
+                                    <button type="button"
+                                            class="btn meal-add-btn"
+                                            data-bs-toggle="modal" data-bs-target="#selectRecipeModal"
+                                            title="Thêm món cho bữa này"
+                                            th:attr="data-day=${iter.index+1}, data-meal=${meal.key}">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="alert alert-info d-flex align-items-center gap-2 mt-3 mb-0"
+                 th:if="${#lists.isEmpty(recipes)}">
+                <i class="fa-solid fa-circle-info"></i>
+                <div class="flex-grow-1">
+                    <strong>Bạn chưa có công thức nào.</strong>
+                    Hãy tạo công thức đầu tiên hoặc dùng công thức từ Vòng Bếp để thêm vào lịch tuần này.
                 </div>
+                <a th:href="@{/app/recipes/new}" class="btn btn-success btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-plus me-1"></i>Tạo ngay
+                </a>
+            </div>
+            <div class="text-muted small mt-3" th:unless="${#lists.isEmpty(recipes)}">
+                <i class="fa-solid fa-circle-info text-success me-1"></i>
+                Mẹo: Bấm vào ô <i class="fa-solid fa-plus text-success"></i> để chọn món cho bữa ăn,
+                hoặc bấm vào tên món để xem chi tiết công thức.
             </div>
         </div>
     </div>
-</div>
+    </div>
+</main>
 
 <!-- Modal chọn món -->
 <div class="modal fade" id="selectRecipeModal" tabindex="-1">
     <div class="modal-dialog modal-xl">
-        <div class="modal-content rounded-4 shadow-lg">
-            <div class="modal-header border-0">
-                <h5 class="modal-title fw-bold text-success">Chọn món ăn</h5>
+        <div class="modal-content rounded-4 shadow-lg border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-success">
+                    <i class="fa-solid fa-magnifying-glass me-2"></i>Chọn món ăn
+                </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <div class="row g-4">
+            <div class="modal-body pt-3">
+                <div class="row g-3" th:if="${!#lists.isEmpty(recipes)}">
                     <div th:each="recipe : ${recipes}" class="col-md-4 col-lg-3">
-                        <div class="card h-100 shadow-sm rounded-4 border-0">
-                            <img th:src="${recipe.imageUrl} ?: 'https://via.placeholder.com/300x200'"
-                                 class="card-img-top rounded-top" style="height:160px; object-fit: cover;">
-                            <div class="card-body d-flex flex-column">
-                                <h6 class="card-title fw-bold" th:text="${recipe.title} ?: 'Không tên'"></h6>
+                        <div class="recipe-picker-card">
+                            <img th:src="${recipe.imageUrl} ?: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop'"
+                                 loading="lazy">
+                            <div class="card-body d-flex flex-column p-3">
+                                <h6 class="card-title fw-bold mb-2" th:text="${recipe.title} ?: 'Không tên'"></h6>
+                                <div class="d-flex gap-2 small text-muted mb-3">
+                                    <span><i class="fa-solid fa-fire text-danger me-1"></i>
+                                        <span th:text="${recipe.calories != null ? recipe.calories : 0}">0</span> calo</span>
+                                    <span><i class="fa-regular fa-clock text-success me-1"></i>
+                                        <span th:text="${recipe.cookingTime != null ? recipe.cookingTime : 0}">0</span> phút</span>
+                                </div>
                                 <div class="mt-auto">
-                                    <form th:action="@{/app/meal-plan/update}" method="post">
+                                    <form th:action="@{/app/meal-plan/update}" method="post" class="meal-update-form">
                                         <input type="hidden" name="planId" th:value="${plan.id}"/>
-
-                                        <!-- ✅ FIX: bỏ id trùng nhau, chỉ dùng name -->
                                         <input type="hidden" name="dayOfWeek"/>
                                         <input type="hidden" name="mealType"/>
-
                                         <input type="hidden" name="recipeId" th:value="${recipe.id}"/>
-                                        <button type="submit" class="btn btn-success w-100 rounded-pill">
-                                            Chọn món này
+                                        <button type="submit" class="btn btn-success w-100 rounded-pill btn-sm">
+                                            <i class="fa-solid fa-check me-1"></i>Chọn món này
                                         </button>
                                     </form>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div> <!-- row -->
-            </div> <!-- modal-body -->
+                </div>
+
+                <div th:if="${#lists.isEmpty(recipes)}" class="empty-state border-0">
+                    <i class="fa-solid fa-utensils"></i>
+                    <p>Chưa có công thức nào</p>
+                    <small>Hãy tạo công thức đầu tiên để thêm vào lịch bữa ăn</small>
+                    <div class="mt-3">
+                        <a th:href="@{/app/recipes/new}" class="btn btn-success rounded-pill px-4">
+                            <i class="fa-solid fa-plus me-1"></i>Thêm công thức
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
+<div th:replace="~{fragments/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- Script set day/meal -->
 <script>
     const selectModal = document.getElementById('selectRecipeModal');
-    selectModal.addEventListener('show.bs.modal', function (event) {
-        const button = event.relatedTarget;
-        const day = button.getAttribute('data-day');
-        const meal = button.getAttribute('data-meal');
-
-        document.querySelectorAll('form[action="/app/meal-plan/update"] input[name="dayOfWeek"]')
-            .forEach(el => el.value = day);
-
-        document.querySelectorAll('form[action="/app/meal-plan/update"] input[name="mealType"]')
-            .forEach(el => el.value = meal);
-    });
+    if (selectModal) {
+        selectModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            if (!button) return;
+            const day  = button.getAttribute('data-day');
+            const meal = button.getAttribute('data-meal');
+            document.querySelectorAll('.meal-update-form input[name="dayOfWeek"]')
+                .forEach(el => el.value = day);
+            document.querySelectorAll('.meal-update-form input[name="mealType"]')
+                .forEach(el => el.value = meal);
+        });
+    }
 </script>
-
-<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

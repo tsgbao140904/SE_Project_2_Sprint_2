@@ -1,349 +1,266 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
+<head th:replace="~{fragments/user-navbar :: head('Tính nhu cầu calo • Recipe Discovery')}">
     <meta charset="UTF-8">
     <title>Tính toán dinh dưỡng • Recipe Discovery</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <style>
-        body { background: #f5f5f7; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; }
-
-        .navbar-custom {
-            background: linear-gradient(90deg, #22c55e, #16a34a, #15803d);
-            padding: 10px 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-        }
-        .navbar-brand {
-            letter-spacing: .7px;
-            font-size: 20px;
-            font-weight: 700;
-            color: white !important;
-        }
-        .nav-icon {
-            border-radius: 50%;
-            width: 36px; height: 36px;
-            background: rgba(255,255,255,0.1);
-            border: none;
-            color: white;
-            font-size: 18px;
-            transition: 0.25s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .nav-icon:hover {
-            background: rgba(255,255,255,0.25);
-            transform: translateY(-2px);
-        }
-
-        .sidebar-card {
-            background: linear-gradient(180deg, #f7e9dd 0%, #e7d5c9 100%);
-            border-radius: 18px;
-            box-shadow: 0 14px 35px rgba(0,0,0,0.15);
-            padding: 20px 15px;
-        }
-        .sidebar-title {
-            font-weight: 700;
-            color: #92400e;
-            text-align: center;
-            margin-bottom: 16px;
-            font-size: 17px;
-        }
-        .sidebar-item-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            border-radius: 12px;
-            padding: 10px 14px;
-            border: none;
-            background: transparent;
-            color: #4b301f;
-            font-size: 15px;
-            font-weight: 500;
-            transition: 0.2s;
-            margin-bottom: 6px;
-        }
-        .sidebar-item-btn:hover {
-            background: rgba(255,255,255,0.8);
-            transform: translateX(3px);
-        }
-        .sidebar-item-btn.active {
-            background: #4caf50;
-            color: white;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            font-weight: 600;
-        }
-        .sidebar-item-btn .icon {
-            width: 28px; height: 28px;
-            background: rgba(255,255,255,0.8);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-
-        .calc-card {
-            background: white;
-            border-radius: 24px;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
-            padding: 36px;
-        }
-        .title-main {
-            font-size: 28px;
-            font-weight: 800;
-            color: #15803d;
-            text-align: center;
-            margin-bottom: 8px;
-        }
-        .subtitle {
-            color: #6b7280;
-            font-size: 16px;
-            text-align: center;
-            margin-bottom: 32px;
-        }
-        .form-control, .form-select {
-            border-radius: 14px;
-            padding: 12px 16px;
-            border: 1.5px solid #d1d5db;
-        }
-        .input-group-text {
-            background: #f0fdf4;
-            border: 1.5px solid #86efac;
-            color: #166534;
-            border-radius: 14px 0 0 14px;
-            font-weight: 600;
-        }
-        .btn-calculate {
-            background: linear-gradient(135deg, #16a34a, #22c55e);
-            border: none;
-            border-radius: 16px;
-            padding: 14px 40px;
-            font-weight: 700;
-            font-size: 17px;
-            color: white;
-            box-shadow: 0 6px 20px rgba(34,197,94,0.35);
-        }
-        .result-box {
-            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
-            border-radius: 20px;
-            padding: 28px;
-            margin-top: 30px;
-            border: 2px solid #86efac;
-        }
-        .macro-box {
-            padding: 20px;
-            border-radius: 16px;
-            font-weight: 700;
-            font-size: 18px;
-            text-align: center;
-        }
-        .macro-protein { background: #fffbeb; color: #92400e; }
-        .macro-carbs   { background: #dbeafe; color: #3730a3; }
-        .macro-fat     { background: #fce7f3; color: #be123c; }
-    </style>
 </head>
+<style>
+    .calc-card {
+        background: #fff;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--gray-200);
+        padding: 36px;
+    }
+    .calc-card .form-icon {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        color: var(--green-600);
+    }
+    .calc-card .input-with-icon { padding-left: 40px !important; }
+    .calc-hero-icon {
+        width: 64px; height: 64px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--green-100), var(--green-200));
+        color: var(--green-700);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 26px;
+        margin-bottom: 12px;
+    }
+    .result-box {
+        background: linear-gradient(135deg, var(--green-50), var(--green-100));
+        border-radius: var(--radius-lg);
+        padding: 26px;
+        border: 1.5px solid var(--green-200);
+    }
+    .macro-box {
+        padding: 18px;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+        text-align: center;
+        transition: transform .2s;
+    }
+    .macro-box:hover { transform: translateY(-3px); }
+    .macro-protein { background: #fffbeb; color: #92400e; }
+    .macro-carbs   { background: #eff6ff; color: #3730a3; }
+    .macro-fat     { background: #fce7f3; color: #be123c; }
+
+    .suggest-card {
+        border: 1px solid var(--gray-200) !important;
+        border-radius: var(--radius-md) !important;
+        box-shadow: var(--shadow-xs) !important;
+        transition: transform .25s, box-shadow .25s;
+        cursor: pointer;
+        overflow: hidden;
+        background: #fff;
+    }
+    .suggest-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md) !important;
+        border-color: var(--green-300) !important;
+    }
+    .assessment-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:10px; }
+    .assessment-card { background:#fff; border:1px solid rgba(148,163,184,.25); border-radius:12px; padding:12px; }
+    .plan-box { background:#fff; border:1px solid rgba(148,163,184,.25); border-radius:14px; padding:16px; }
+    .plan-day { display:grid; grid-template-columns: 92px 1fr; gap:10px; padding:10px 0; border-bottom:1px dashed #e2e8f0; }
+    .plan-day:last-child { border-bottom:0; }
+    @media (max-width: 767.98px) { .assessment-grid { grid-template-columns:1fr; } .plan-day { grid-template-columns:1fr; } }
+</style>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
-    <div class="container-fluid px-3">
-        <a class="navbar-brand" th:href="@{/app/home}">Recipe Discovery</a>
+<div th:replace="~{fragments/user-navbar :: navbar('nutrition-calc')}"></div>
 
-        <div class="flex-grow-1 d-none d-md-flex justify-content-center">
-            <form class="d-flex align-items-center gap-2" th:action="@{/app/home}" method="get">
-                <input class="form-control rounded-pill" style="max-width:420px" type="search" name="q"
-                       placeholder="Tìm công thức..." th:value="${param.q}">
-                <button class="btn btn-light rounded-pill px-4" type="submit">Tìm</button>
-            </form>
-        </div>
+<main class="page-main">
+    <div class="page-shell">
+    <div class="container py-4">
 
-        <div class="d-flex align-items-center gap-2">
-            <button class="nav-icon" title="Chế độ sáng/tối"><i class="bi bi-sun-fill"></i></button>
-            <button class="nav-icon" title="Thông báo"><i class="bi bi-bell-fill"></i></button>
-            <button class="nav-icon" title="Tin nhắn"><i class="bi bi-chat-dots-fill"></i></button>
-
-            <div class="dropdown">
-                <button class="nav-icon dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i></button>
-                <ul class="dropdown-menu dropdown-menu-end shadow">
-                    <li class="dropdown-item-text px-3">
-                        <strong th:text="${session.USER.fullName}">User</strong><br>
-                        <small class="text-muted" th:text="${session.USER.email}"></small>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <form th:action="@{/logout}" method="post">
-                            <button class="dropdown-item text-danger" type="submit">Đăng xuất</button>
-                        </form>
-                    </li>
-                </ul>
+        <div class="page-header">
+            <div class="d-flex align-items-center">
+                <span class="page-icon-bg"><i class="fa-solid fa-calculator"></i></span>
+                <div>
+                    <h1 class="page-title">Tính nhu cầu dinh dưỡng</h1>
+                    <div class="page-subtitle">Công thức Harris-Benedict – kết quả mang tính tham khảo</div>
+                </div>
             </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container-fluid">
-    <div class="row gx-4 mt-2">
-
-        <div class="col-md-3 col-lg-2 mb-3">
-            <div class="sidebar-card">
-                <div class="sidebar-title">MỤC LỤC</div>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/home'">
-                    <span class="icon"><i class="bi bi-house-door-fill"></i></span>
-                    <span class="label">Công thức cá nhân</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/community'">
-                    <span class="icon"><i class="bi bi-people-fill"></i></span>
-                    <span class="label">Công thức cộng đồng</span>
-                </button>
-
-                <!-- ✅ FIX nhỏ: thêm onclick -->
-                <button class="sidebar-item-btn" onclick="location.href='/app/meal-plan'">
-                    <span class="icon"><i class="bi bi-calendar3"></i></span>
-                    <span class="label">Kế hoạch bữa ăn</span>
-                </button>
-
-                <button class="sidebar-item-btn" onclick="location.href='/app/categories'">
-                    <span class="icon"><i class="bi bi-rocket-takeoff-fill"></i></span>
-                    <span class="label">Chế độ ăn của tôi</span>
-                </button>
-
-                <button class="sidebar-item-btn active">
-                    <span class="icon"><i class="bi bi-calculator-fill"></i></span>
-                    <span class="label">Tính toán dinh dưỡng</span>
-                </button>
-            </div>
+            <a th:href="@{/app/nutrition}" class="btn btn-outline-success rounded-pill px-4">
+                <i class="fa-solid fa-chart-line me-1"></i>Theo dõi dinh dưỡng
+            </a>
         </div>
 
-        <div class="col-md-9 col-lg-10">
-            <div class="calc-card mx-auto">
-                <h1 class="title-main">Tính toán nhu cầu dinh dưỡng</h1>
-                <p class="subtitle">Nhập thông tin để biết chính xác bạn cần bao nhiêu calo mỗi ngày</p>
+        <div class="calc-card mx-auto" style="max-width:1100px">
+            <div class="row g-5">
+                <!-- FORM -->
+                <div class="col-lg-5">
+                    <div class="text-center text-lg-start mb-4">
+                        <div class="calc-hero-icon"><i class="fa-solid fa-user-pen"></i></div>
+                        <h5 class="fw-bold mb-1">Thông tin cá nhân</h5>
+                        <p class="text-muted small mb-0">Nhập đầy đủ để có kết quả chính xác nhất</p>
+                    </div>
 
-                <div class="row g-5">
-                    <div class="col-lg-5">
-                        <h5 class="mb-4 text-success fw-bold">Thông tin cá nhân</h5>
+                    <div class="mb-3">
+                        <label class="form-label" for="height">Chiều cao (cm)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fa-solid fa-ruler-vertical text-success"></i>
+                            </span>
+                            <input type="number" class="form-control border-start-0" id="height"
+                                   placeholder="VD: 170" min="100" max="250">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="weight">Cân nặng (kg)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fa-solid fa-weight-scale text-success"></i>
+                            </span>
+                            <input type="number" class="form-control border-start-0" id="weight"
+                                   placeholder="VD: 65" min="20" max="300">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="age">Tuổi</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fa-solid fa-cake-candles text-success"></i>
+                            </span>
+                            <input type="number" class="form-control border-start-0" id="age"
+                                   placeholder="VD: 25" min="10" max="120">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="gender">Giới tính</label>
+                        <select class="form-select" id="gender">
+                            <option value="male">Nam</option>
+                            <option value="female" selected>Nữ</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="activity">Mức độ vận động</label>
+                        <select class="form-select" id="activity">
+                            <option value="1.2">Ít vận động (ngồi nhiều)</option>
+                            <option value="1.375">Nhẹ (tập 1–3 ngày/tuần)</option>
+                            <option value="1.55" selected>Trung bình (tập 3–5 ngày)</option>
+                            <option value="1.725">Nặng (tập 6–7 ngày)</option>
+                            <option value="1.9">Rất nặng (công việc thể chất)</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-success w-100 rounded-pill py-2" onclick="calculate()">
+                        <i class="fa-solid fa-bolt me-1"></i>Tính toán ngay
+                    </button>
+                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Chiều cao (cm)</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="height" placeholder="170" required>
-                                <span class="input-group-text">cm</span>
+                <!-- RESULT -->
+                <div class="col-lg-7">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fa-solid fa-chart-line text-success me-2"></i>Kết quả của bạn
+                    </h5>
+
+                    <div id="resultSection" class="result-box d-none">
+                        <div class="text-center mb-4">
+                            <div class="text-muted small mb-1">Nhu cầu calo hàng ngày</div>
+                            <div id="dailyCalo" class="display-4 fw-bold text-success">0</div>
+                            <div class="text-muted small">kcal / ngày (±15%)</div>
+                        </div>
+
+                        <div class="row text-center g-3 mb-4">
+                            <div class="col-4">
+                                <div class="macro-box macro-protein">
+                                    <div class="small mb-1">
+                                        <i class="fa-solid fa-drumstick-bite me-1"></i>Protein
+                                    </div>
+                                    <span id="protein" class="fs-3 fw-bold">0</span>g
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="macro-box macro-carbs">
+                                    <div class="small mb-1">
+                                        <i class="fa-solid fa-bread-slice me-1"></i>Carbs
+                                    </div>
+                                    <span id="carbs" class="fs-3 fw-bold">0</span>g
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="macro-box macro-fat">
+                                    <div class="small mb-1">
+                                        <i class="fa-solid fa-droplet me-1"></i>Fat
+                                    </div>
+                                    <span id="fat" class="fs-3 fw-bold">0</span>g
+                                </div>
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Cân nặng (kg)</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="weight" placeholder="65" required>
-                                <span class="input-group-text">kg</span>
+                        <div class="assessment-grid mb-4">
+                            <div class="assessment-card">
+                                <div class="small text-muted">BMI</div>
+                                <div id="bmiValue" class="fs-4 fw-bold text-success">0</div>
+                                <small id="bmiNote" class="text-muted">-</small>
+                            </div>
+                            <div class="assessment-card">
+                                <div class="small text-muted">Mục tiêu hợp lý</div>
+                                <div id="goalAdvice" class="fw-bold text-dark">Duy trì</div>
+                                <small class="text-muted">Điều chỉnh 10-15% theo thực tế.</small>
+                            </div>
+                            <div class="assessment-card">
+                                <div class="small text-muted">Vùng calo an toàn</div>
+                                <div id="caloRange" class="fw-bold text-dark">-</div>
+                                <small class="text-muted">Không thay thế tư vấn y khoa.</small>
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Tuổi</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="age" placeholder="25" required>
-                                <span class="input-group-text">tuổi</span>
+                        <div class="plan-box mb-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1"><i class="fa-solid fa-calendar-check text-success me-1"></i>Lên thực đơn theo nhu cầu</h6>
+                                    <small class="text-muted">Chọn chu kỳ để nhận khung thực đơn thực tế theo calo vừa tính.</small>
+                                </div>
+                                <select id="planRange" class="form-select" style="max-width:180px" onchange="renderMealPlan()">
+                                    <option value="day">Từng ngày</option>
+                                    <option value="week" selected>Từng tuần</option>
+                                    <option value="month">Từng tháng</option>
+                                </select>
                             </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Giới tính</label>
-                            <select class="form-select" id="gender">
-                                <option value="male">Nam</option>
-                                <option value="female" selected>Nữ</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">Mức độ vận động</label>
-                            <select class="form-select" id="activity">
-                                <option value="1.2">Ít vận động</option>
-                                <option value="1.375">Nhẹ</option>
-                                <option value="1.55" selected>Trung bình</option>
-                                <option value="1.725">Nặng</option>
-                                <option value="1.9">Rất nặng</option>
-                            </select>
+                            <div id="mealPlanOutput"></div>
                         </div>
 
                         <div class="text-center">
-                            <button type="button" class="btn btn-calculate" onclick="calculate()">
-                                Tính toán ngay
+                            <button type="button" class="btn btn-outline-success rounded-pill px-5"
+                                    onclick="suggestRecipes()">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Gợi ý công thức phù hợp
                             </button>
                         </div>
-                    </div>
 
-                    <div class="col-lg-7">
-                        <h5 class="mb-4 text-success fw-bold">Kết quả của bạn</h5>
-
-                        <div id="resultSection" class="result-box d-none">
-                            <div class="text-center mb-4">
-                                <h3 class="mb-1">Nhu cầu calo hàng ngày</h3>
-                                <h2 id="dailyCalo" class="text-success fw-bold">0</h2>
-                                <p class="text-muted small">±15% (khoảng phù hợp cho gợi ý)</p>
-                            </div>
-
-                            <div class="row text-center g-3 mb-5">
-                                <div class="col-md-4">
-                                    <div class="macro-box macro-protein">
-                                        Protein<br>
-                                        <span id="protein" class="fs-2 fw-bold">0</span> g
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="macro-box macro-carbs">
-                                        Carbs<br>
-                                        <span id="carbs" class="fs-2 fw-bold">0</span> g
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="macro-box macro-fat">
-                                        Fat<br>
-                                        <span id="fat" class="fs-2 fw-bold">0</span> g
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="text-center mb-4">
-                                <button type="button" class="btn btn-success btn-lg rounded-pill px-5 shadow-lg"
-                                        onclick="suggestRecipes()">
-                                    Gợi ý công thức phù hợp
-                                </button>
-                            </div>
-
-                            <div id="suggestionResult" class="mt-5 d-none">
-                                <h4 class="text-center fw-bold text-success mb-4">
-                                    Đề xuất <span id="suggestionCount">0</span> công thức phù hợp
-                                </h4>
-                                <div id="suggestionList" class="row g-4"></div>
-
-                                <div id="noSuggestion" class="text-center py-5 text-muted d-none">
-                                    <i class="bi bi-emoji-neutral fs-1"></i>
-                                    <p class="mt-3 fw-semibold">Chưa có công thức nào phù hợp</p>
-                                    <small>Thử tạo thêm công thức hoặc xem cộng đồng nhé!</small>
-                                </div>
+                        <div id="suggestionResult" class="mt-4 d-none">
+                            <h6 class="text-center fw-bold text-success mb-3">
+                                <i class="fa-solid fa-stars me-1"></i>
+                                Đề xuất <span id="suggestionCount">0</span> công thức phù hợp
+                            </h6>
+                            <div id="suggestionList" class="row g-3"></div>
+                            <div id="noSuggestion" class="text-center py-4 text-muted d-none">
+                                <i class="fa-regular fa-face-meh fs-1 d-block mb-2 opacity-50"></i>
+                                <p class="fw-semibold mb-1">Chưa có công thức nào phù hợp</p>
+                                <small>Thử thêm công thức cá nhân hoặc xem Vòng Bếp nhé!</small>
                             </div>
                         </div>
-
-                        <div class="text-center mt-4 text-muted">
-                            <small>Công thức Harris-Benedict • Mang tính tham khảo</small>
-                        </div>
                     </div>
+
+                    <div id="placeholderMsg" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-square-poll-vertical fs-1 d-block mb-3 opacity-50 text-success"></i>
+                        <p class="fw-semibold">Sẵn sàng tính toán?</p>
+                        <small>Điền thông tin bên trái và nhấn <strong>Tính toán ngay</strong> để xem kết quả</small>
+                    </div>
+
+                    <p class="text-center text-muted small mt-3">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        Công thức Harris-Benedict • Kết quả mang tính tham khảo
+                    </p>
                 </div>
             </div>
         </div>
     </div>
-</div>
+    </div>
+</main>
 
+<div th:replace="~{fragments/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 <script>
     let userCalo = 0;
     let currentPage = 0;
@@ -351,35 +268,74 @@
     let isLoading = false;
 
     function calculate() {
-        const h = parseFloat(document.getElementById('height').value) || 0;
-        const w = parseFloat(document.getElementById('weight').value) || 0;
-        const a = parseFloat(document.getElementById('age').value) || 0;
-        const g = document.getElementById('gender').value;
+        const h   = parseFloat(document.getElementById('height').value)   || 0;
+        const w   = parseFloat(document.getElementById('weight').value)   || 0;
+        const a   = parseFloat(document.getElementById('age').value)      || 0;
+        const g   = document.getElementById('gender').value;
         const act = parseFloat(document.getElementById('activity').value) || 1.55;
 
         if (!h || !w || !a) {
-            alert('Vui lòng nhập đầy đủ thông tin!');
+            alert('Vui lòng nhập đầy đủ chiều cao, cân nặng và tuổi.');
             return;
         }
 
         const bmr = g === 'male'
             ? 88.362 + (13.397 * w) + (4.799 * h) - (5.677 * a)
             : 447.593 + (9.247 * w) + (3.098 * h) - (4.330 * a);
-
         userCalo = Math.round(bmr * act);
 
         document.getElementById('dailyCalo').innerText = userCalo.toLocaleString('vi-VN');
-        document.getElementById('protein').innerText = Math.round((userCalo * 0.30) / 4);
-        document.getElementById('carbs').innerText   = Math.round((userCalo * 0.40) / 4);
-        document.getElementById('fat').innerText     = Math.round((userCalo * 0.30) / 9);
+        document.getElementById('protein').innerText   = Math.round((userCalo * 0.30) / 4);
+        document.getElementById('carbs').innerText     = Math.round((userCalo * 0.40) / 4);
+        document.getElementById('fat').innerText       = Math.round((userCalo * 0.30) / 9);
+        const bmi = w / Math.pow(h / 100, 2);
+        document.getElementById('bmiValue').innerText = bmi.toFixed(1);
+        let bmiNote = 'Bình thường';
+        let goalAdvice = 'Duy trì cân nặng';
+        if (bmi < 18.5) { bmiNote = 'Thiếu cân'; goalAdvice = 'Tăng nhẹ 250-350 kcal/ngày'; }
+        else if (bmi >= 25) { bmiNote = 'Thừa cân'; goalAdvice = 'Giảm nhẹ 250-500 kcal/ngày'; }
+        document.getElementById('bmiNote').innerText = bmiNote;
+        document.getElementById('goalAdvice').innerText = goalAdvice;
+        document.getElementById('caloRange').innerText = `${Math.round(userCalo * 0.85).toLocaleString('vi-VN')} - ${Math.round(userCalo * 1.15).toLocaleString('vi-VN')} kcal`;
 
         document.getElementById('resultSection').classList.remove('d-none');
-        document.getElementById('suggestionResult')?.classList.add('d-none');
+        document.getElementById('placeholderMsg').classList.add('d-none');
+        const sr = document.getElementById('suggestionResult');
+        if (sr) sr.classList.add('d-none');
 
         currentPage = 0;
         hasMorePages = true;
         document.getElementById('suggestionList').innerHTML = '';
-        document.getElementById('loadMoreContainer')?.remove();
+        const lm = document.getElementById('loadMoreContainer');
+        if (lm) lm.remove();
+        renderMealPlan();
+    }
+
+    function renderMealPlan() {
+        if (!userCalo) return;
+        const range = document.getElementById('planRange').value;
+        const days = range === 'day' ? 1 : (range === 'week' ? 7 : 30);
+        const labels = ['Ngày 1','Ngày 2','Ngày 3','Ngày 4','Ngày 5','Ngày 6','Ngày 7'];
+        const breakfast = Math.round(userCalo * 0.25);
+        const lunch = Math.round(userCalo * 0.35);
+        const dinner = Math.round(userCalo * 0.30);
+        const snack = Math.round(userCalo * 0.10);
+        const rows = [];
+        for (let i = 0; i < Math.min(days, 7); i++) {
+            rows.push(`<div class="plan-day">
+                <div class="fw-bold text-success">${labels[i]}</div>
+                <div class="small">
+                    <span class="me-3"><strong>Sáng:</strong> ${breakfast} kcal</span>
+                    <span class="me-3"><strong>Trưa:</strong> ${lunch} kcal</span>
+                    <span class="me-3"><strong>Tối:</strong> ${dinner} kcal</span>
+                    <span><strong>Phụ:</strong> ${snack} kcal</span>
+                </div>
+            </div>`);
+        }
+        const note = range === 'month'
+            ? 'Lặp khung 7 ngày theo mùa/nguyên liệu, mỗi tuần đổi nguồn protein và rau để không bị nhàm chán.'
+            : (range === 'day' ? 'Dùng khung này cho hôm nay, ưu tiên món có calo gần từng bữa.' : 'Khung tuần có thể đưa sang trang Kế hoạch bữa ăn để chọn công thức cụ thể.');
+        document.getElementById('mealPlanOutput').innerHTML = rows.join('') + `<div class="alert alert-info mt-3 mb-0">${note}</div>`;
     }
 
     function suggestRecipes() {
@@ -390,96 +346,69 @@
         const container = document.getElementById('loadMoreContainer');
 
         if (currentPage === 0) {
-            list.innerHTML = `<div class="col-12 text-center py-5">
+            list.innerHTML = `<div class="col-12 text-center py-4">
                 <div class="spinner-border text-success" role="status">
-                    <span class="visually-hidden">Đang tìm công thức...</span>
+                    <span class="visually-hidden">Đang tìm...</span>
                 </div>
             </div>`;
             document.getElementById('suggestionResult').classList.remove('d-none');
         }
 
         fetch(`/app/api/recipes/suggest?calo=${userCalo}&page=${currentPage}&size=12`)
-            .then(res => {
-                if (!res.ok) throw new Error('Network error');
-                return res.json();
-            })
+            .then(res => { if (!res.ok) throw new Error(); return res.json(); })
             .then(data => {
                 if (currentPage === 0) {
                     document.getElementById('suggestionCount').textContent = data.total || 0;
                 }
-
                 hasMorePages = data.hasMore;
 
-                // ✅ FIX: chống undefined title/alt + null calories/time
                 const html = (data.recipes || []).map(r => {
-                    const title = (r.title && String(r.title).trim()) ? String(r.title).trim() : 'Không tên';
-                    const calories = (r.calories ?? 0);
-                    const cookingTime = (r.cookingTime ?? 0);
-                    const img = r.imageUrl || 'https://via.placeholder.com/400x260/22c55e/white?text=No+Image';
-
-                    const catColor = r.userCategory?.colorCode || '#4caf50';
-                    const catIcon = r.userCategory?.icon || '';
-                    const catName = r.userCategory?.name || 'Khác';
-
-                    const diff = Math.max(0, userCalo - calories);
+                    const title      = (r.title && String(r.title).trim()) ? String(r.title).trim() : 'Không tên';
+                    const calories   = r.calories ?? 0;
+                    const cookTime   = r.cookingTime ?? 0;
+                    const img        = r.imageUrl || 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=260&fit=crop';
+                    const catColor   = (r.userCategory && r.userCategory.colorCode) || '#22c55e';
+                    const catIcon    = (r.userCategory && r.userCategory.icon) || '';
+                    const catName    = (r.userCategory && r.userCategory.name) || 'Khác';
+                    const diff       = Math.max(0, userCalo - calories);
 
                     return `
-                        <div class="col-6 col-md-4 col-lg-3 mb-4">
-                            <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden"
-                                 style="cursor:pointer; transition:transform .3s; box-shadow:0 4px 15px rgba(0,0,0,0.1);"
-                                 onmouseover="this.style.transform='translateY(-8px)'"
-                                 onmouseout="this.style.transform='translateY(0)'"
+                        <div class="col-6 col-md-4">
+                            <div class="suggest-card h-100"
                                  onclick="window.location.href='/app/recipes/${r.id}'">
                                 <div class="position-relative">
-                                    <img src="${img}"
-                                         class="card-img-top" alt="${title || 'recipe'}"
-                                         style="height:180px; object-fit:cover;">
-                                    <span class="position-absolute top-0 end-0 m-2 badge rounded-pill text-white fw-bold"
-                                          style="background:${catColor}; font-size:11px;">
-                                        ${catIcon} ${catName}
-                                    </span>
+                                    <img src="${img}" alt="${title}"
+                                         style="width:100%;height:130px;object-fit:cover;">
+                                    <span class="position-absolute top-0 end-0 m-2 badge rounded-pill text-white"
+                                          style="background:${catColor};font-size:10px;">${catIcon} ${catName}</span>
                                 </div>
-                                <div class="card-body p-3">
-                                    <h6 class="card-title mb-2 fw-bold text-dark"
-                                        style="font-size:15px; line-height:1.3;">
-                                        ${title}
-                                    </h6>
-                                    <div class="d-flex justify-content-between small text-muted">
-                                        <span><i class="bi bi-fire"></i> ${calories} calo</span>
-                                        <span><i class="bi bi-clock"></i> ${cookingTime} phút</span>
+                                <div class="p-3">
+                                    <h6 class="fw-bold mb-2" style="font-size:14px;line-height:1.3">${title}</h6>
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <span><i class="fa-solid fa-fire text-danger me-1"></i>${calories} calo</span>
+                                        <span><i class="fa-regular fa-clock text-success me-1"></i>${cookTime} phút</span>
                                     </div>
-                                    <div class="text-success small fw-bold mt-2">
-                                        Dưới ${diff} calo so với nhu cầu
+                                    <div class="text-success small fw-semibold">
+                                        <i class="fa-solid fa-circle-check me-1"></i>Dưới ${diff} calo so với nhu cầu
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    `;
+                        </div>`;
                 }).join('');
 
-                if (currentPage === 0) {
-                    list.innerHTML = html;
-                } else {
-                    list.innerHTML += html;
-                }
+                if (currentPage === 0) list.innerHTML = html;
+                else list.innerHTML += html;
 
                 if (container) container.remove();
 
                 if (hasMorePages) {
                     list.insertAdjacentHTML('afterend', `
-                        <div id="loadMoreContainer" class="col-12 text-center my-5">
-                            <button class="btn btn-outline-success btn-lg rounded-pill px-5 shadow-sm"
+                        <div id="loadMoreContainer" class="col-12 text-center mt-4 mb-2">
+                            <button class="btn btn-outline-success rounded-pill px-5"
                                     onclick="suggestRecipes()">
-                                <i class="bi bi-arrow-down-circle"></i> Xem thêm công thức
+                                <i class="fa-solid fa-circle-arrow-down me-1"></i>Xem thêm
                             </button>
-                        </div>
-                    `);
-                } else if ((data.total || 0) > 0) {
-                    list.insertAdjacentHTML('afterend', `
-                        <div class="col-12 text-center text-muted my-4">
-                            <small>Đã hiển thị hết ${data.total} công thức phù hợp</small>
-                        </div>
-                    `);
+                        </div>`);
                 }
 
                 if ((data.recipes || []).length === 0 && currentPage === 0) {
@@ -492,17 +421,13 @@
                 currentPage++;
                 isLoading = false;
             })
-            .catch(err => {
-                console.error(err);
-                list.innerHTML += `<div class="col-12 text-center text-danger py-4">
-                    <i class="bi bi-wifi-off fs-1"></i>
-                    <p class="mt-3">Không thể tải gợi ý. Vui lòng thử lại!</p>
-                </div>`;
+            .catch(() => {
+                list.innerHTML += `<div class="col-12 text-center text-danger py-3">
+                    <i class="fa-solid fa-wifi fs-2 d-block mb-2"></i>
+                    <p>Không thể tải gợi ý. Vui lòng thử lại!</p></div>`;
                 isLoading = false;
             });
     }
 </script>
-
-<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

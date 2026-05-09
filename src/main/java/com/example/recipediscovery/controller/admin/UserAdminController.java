@@ -18,13 +18,19 @@ public class UserAdminController {
     }
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "0") int page, Model model) {
+    public String list(@RequestParam(defaultValue = "0") int page,
+                       @RequestParam(required = false) String status,
+                       Model model) {
 
-        Page<User> users = userService.getUsers(page);
+        Page<User> users = userService.getUsers(page, status);
 
         model.addAttribute("users", users);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", users.getTotalPages());
+        model.addAttribute("status", status);
+        model.addAttribute("activeCount", userService.countByStatus("ACTIVE"));
+        model.addAttribute("blockedCount", userService.countByStatus("BLOCKED"));
+        model.addAttribute("bannedCount", userService.countByStatus("BANNED"));
 
         return "admin/users/list";
     }
@@ -53,9 +59,29 @@ public class UserAdminController {
         return "redirect:/admin/users?updated";
     }
 
-    @GetMapping("/{id}/delete")
-    public String delete(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return "redirect:/admin/users?deleted";
+    @PostMapping("/{id}/status")
+    public String updateStatus(@PathVariable Long id,
+                               @RequestParam String status,
+                               @RequestParam(required = false) String note,
+                               org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+        try {
+            userService.updateStatus(id, status, note);
+            redirect.addFlashAttribute("saved", "Đã cập nhật trạng thái tài khoản.");
+        } catch (Exception e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/users";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id,
+                         org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+        try {
+            userService.deleteUser(id);
+            redirect.addFlashAttribute("saved", "Đã xóa tài khoản!");
+        } catch (Exception e) {
+            redirect.addFlashAttribute("error", "Không thể xóa: " + e.getMessage());
+        }
+        return "redirect:/admin/users";
     }
 }

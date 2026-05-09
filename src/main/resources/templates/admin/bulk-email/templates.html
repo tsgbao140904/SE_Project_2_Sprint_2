@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-navbar :: adminHead('Email Templates')}"></head>
+<body>
+
+<div th:replace="~{fragments/admin-navbar :: adminNav('bulk-email', ${pendingReports})}"></div>
+
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Email Templates</div>
+      <div class="page-sub">Mẫu email để tái sử dụng khi soạn campaign</div>
+    </div>
+    <a href="/admin/bulk-email"
+       style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;background:#f1f5f9;color:#64748b;border:1px solid var(--border);">
+      <i class="fa-solid fa-arrow-left"></i>Campaigns
+    </a>
+  </div>
+
+  <!-- Flash -->
+  <div th:if="${success}" class="the-al al-ok"><i class="fa-solid fa-circle-check"></i><span th:text="${success}"></span></div>
+  <div th:if="${error}" class="the-al al-err"><i class="fa-solid fa-circle-exclamation"></i><span th:text="${error}"></span></div>
+
+  <!-- Create form -->
+  <div class="sc" style="padding:22px;margin-bottom:20px;">
+    <div class="sc-head" style="padding:0 0 16px 0;border-bottom:1px solid var(--border);margin-bottom:16px;">
+      <span class="sc-title"><i class="fa-solid fa-plus me-1" style="color:var(--accent-dark);"></i>Tạo template mới</span>
+    </div>
+    <form action="/admin/bulk-email/templates/create" method="post">
+      <div class="row g-2 mb-2">
+        <div class="col-md-4">
+          <input name="name" class="form-control" placeholder="Tên template" required
+                 style="border-radius:10px;border:1.5px solid var(--border);padding:10px 14px;font-size:13.5px;">
+        </div>
+        <div class="col-md-8">
+          <input name="subject" class="form-control" placeholder="Chủ đề email" required
+                 style="border-radius:10px;border:1.5px solid var(--border);padding:10px 14px;font-size:13.5px;">
+        </div>
+      </div>
+      <textarea name="body" class="form-control mb-3" rows="4" placeholder="Nội dung HTML..." required
+                style="border-radius:10px;border:1.5px solid var(--border);padding:10px 14px;font-size:13.5px;"></textarea>
+      <button class="btn-a bt-indigo">
+        <i class="fa-solid fa-plus"></i>Tạo template
+      </button>
+    </form>
+  </div>
+
+  <!-- Template list -->
+  <div th:each="t : ${templates}" class="sc" style="padding:20px;margin-bottom:14px;">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px;" th:text="${t.name}">Template</div>
+        <div style="font-size:12px;color:var(--text-3);">
+          Subject: <span th:text="${t.subject}">Subject</span>
+        </div>
+      </div>
+      <form th:action="@{'/admin/bulk-email/templates/' + ${t.id} + '/delete'}" method="post"
+            onsubmit="return confirm('Xóa template này?')" style="margin:0;">
+        <button class="btn-a bt-red" style="padding:6px 12px;font-size:12px;">
+          <i class="fa-solid fa-trash"></i>Xóa
+        </button>
+      </form>
+    </div>
+    <div style="margin-top:12px;padding:12px;background:#f8fafc;border-radius:10px;font-size:12px;max-height:120px;overflow-y:auto;border:1px solid var(--border);"
+         th:utext="${t.body}">Body</div>
+  </div>
+
+  <div th:if="${#lists.isEmpty(templates)}"
+       style="text-align:center;padding:48px;color:var(--text-3);">
+    <i class="fa-solid fa-file-lines" style="font-size:28px;opacity:.2;display:block;margin-bottom:10px;"></i>
+    Chưa có template nào. Hãy tạo template đầu tiên!
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<div th:replace="~{fragments/admin-navbar :: adminClockScript}"></div>
+</body>
+</html>

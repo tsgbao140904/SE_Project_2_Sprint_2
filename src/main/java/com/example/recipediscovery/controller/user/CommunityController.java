@@ -3,11 +3,15 @@ package com.example.recipediscovery.controller.user;
 import com.example.recipediscovery.dto.SessionUser;
 import com.example.recipediscovery.model.Recipe;
 import com.example.recipediscovery.model.RecipeReview;
+import com.example.recipediscovery.model.RecipeTag;
 import com.example.recipediscovery.model.User;
 import com.example.recipediscovery.repository.RecipeRepository;
+import com.example.recipediscovery.repository.RecipeTagRepository;
 import com.example.recipediscovery.repository.UserRepository;
+import com.example.recipediscovery.service.KitchenCircleService;
 import com.example.recipediscovery.service.RecipeReviewService;
 import com.example.recipediscovery.service.RecipeService;
+import com.example.recipediscovery.service.TagService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,32 +25,40 @@ import java.util.Optional;
 public class CommunityController {
 
     private final RecipeRepository recipeRepo;
-    private final RecipeService recipeService;
+    private final KitchenCircleService kitchenCircleService;
     private final RecipeReviewService reviewService;
     private final UserRepository userRepo;
+    private final TagService tagService;
+    private final RecipeTagRepository recipeTagRepo;
+    private final RecipeService recipeService;
 
     public CommunityController(RecipeRepository recipeRepo,
-                               RecipeService recipeService,
+                               KitchenCircleService kitchenCircleService,
                                RecipeReviewService reviewService,
-                               UserRepository userRepo) {
+                               UserRepository userRepo,
+                               TagService tagService,
+                               RecipeTagRepository recipeTagRepo,
+                               RecipeService recipeService) {
         this.recipeRepo    = recipeRepo;
-        this.recipeService = recipeService;
+        this.kitchenCircleService = kitchenCircleService;
         this.reviewService = reviewService;
         this.userRepo      = userRepo;
+        this.tagService    = tagService;
+        this.recipeTagRepo = recipeTagRepo;
+        this.recipeService = recipeService;
     }
 
     @GetMapping("/app/community")
     public String community(@RequestParam(required = false) String q,
+                            @RequestParam(required = false) Long tagId,
                             @RequestParam(defaultValue = "0") int page,
+                            HttpSession session,
                             Model model) {
 
-        // 1) Lấy toàn bộ dữ liệu (all)
-        List<Recipe> all;
-        if (q != null && !q.trim().isEmpty()) {
-            all = recipeService.searchCommunityRecipes(q.trim());
-        } else {
-            all = recipeRepo.findByShareStatusAndIsPublic("APPROVED", 1);
-        }
+        SessionUser su = (SessionUser) session.getAttribute("USER");
+        if (su == null) return "redirect:/login";
+
+        List<Recipe> all = recipeService.filterByTitleAndTag(kitchenCircleService.getFeed(su.getId(), null), q, tagId);
 
         // 2) Phân trang an toàn
         int pageSize     = 12;
@@ -63,11 +75,67 @@ public class CommunityController {
 
         model.addAttribute("recipes",       currentRecipes);
         model.addAttribute("keyword",       q);
+        model.addAttribute("selectedTagId", tagId);
+        model.addAttribute("allTags",       tagService.getActiveTags());
+        model.addAttribute("circles",       kitchenCircleService.getOwnedCircles(su.getId()));
+        model.addAttribute("ownedCircles",  kitchenCircleService.getOwnedCircles(su.getId()));
+        model.addAttribute("pendingInvites", kitchenCircleService.getPendingInvites(su.getId()));
+        model.addAttribute("recipeTagMap", recipeService.getTagMap(currentRecipes));
+        model.addAttribute("searchSuggestions", kitchenCircleService.getFeed(su.getId(), null).stream().map(Recipe::getTitle).distinct().toList());
+        model.addAttribute("recipeAuthors", userRepo.findAllById(
+                currentRecipes.stream().map(Recipe::getUserId).collect(java.util.stream.Collectors.toSet())
+        ).stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u)));
         model.addAttribute("pageNum",       page);
         model.addAttribute("totalPages",    totalPages);
         model.addAttribute("totalRecipes",  totalRecipes);
 
         return "user/community-home";
+    }
+
+    @GetMapping("/app/community/circles/{circleId}")
+    public String circleDetail(@PathVariable Long circleId,
+                               @RequestParam(required = false) String q,
+                               @RequestParam(required = false) Long tagId,
+                               @RequestParam(defaultValue = "0") int page,
+                               HttpSession session,
+                               Model model,
+                               RedirectAttributes redirect) {
+        SessionUser su = (SessionUser) session.getAttribute("USER");
+        if (su == null) return "redirect:/login";
+
+        try {
+            var circle = kitchenCircleService.getCircleForMember(su.getId(), circleId);
+            List<Recipe> all = kitchenCircleService.getCircleFeed(su.getId(), circleId, q, tagId);
+
+            int pageSize = 12;
+            int totalRecipes = all.size();
+            int totalPages = Math.max(1, (int) Math.ceil(totalRecipes / (double) pageSize));
+            page = Math.max(0, Math.min(page, totalPages - 1));
+            int start = page * pageSize;
+            int end = Math.min(start + pageSize, totalRecipes);
+            List<Recipe> currentRecipes = totalRecipes == 0 ? List.of() : all.subList(start, end);
+
+            model.addAttribute("circle", circle);
+            model.addAttribute("recipes", currentRecipes);
+            model.addAttribute("keyword", q);
+            model.addAttribute("selectedTagId", tagId);
+            model.addAttribute("allTags", tagService.getActiveTags());
+            model.addAttribute("isOwner", circle.getOwnerId().equals(su.getId()));
+            model.addAttribute("members", kitchenCircleService.getMembers(circle.getOwnerId(), circle.getId()));
+            model.addAttribute("pendingRequests", circle.getOwnerId().equals(su.getId()) ? kitchenCircleService.getPendingRequests(su.getId(), circle.getId()) : List.of());
+            model.addAttribute("recipeTagMap", recipeService.getTagMap(currentRecipes));
+            model.addAttribute("recipeAuthors", userRepo.findAllById(
+                    currentRecipes.stream().map(Recipe::getUserId).collect(java.util.stream.Collectors.toSet())
+            ).stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u)));
+            model.addAttribute("searchSuggestions", all.stream().map(Recipe::getTitle).distinct().toList());
+            model.addAttribute("pageNum", page);
+            model.addAttribute("totalPages", totalPages);
+            model.addAttribute("totalRecipes", totalRecipes);
+            return "user/community-circle";
+        } catch (Exception e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/app/community";
+        }
     }
 
     // =========================================================
@@ -84,7 +152,7 @@ public class CommunityController {
         Recipe r = recipeRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy"));
 
-        if (!"APPROVED".equals(r.getShareStatus())) {
+        if (!kitchenCircleService.canViewRecipe(id, su.getId())) {
             return "redirect:/app/community";
         }
 
@@ -108,6 +176,7 @@ public class CommunityController {
         model.addAttribute("totalReviews",  totalReviews);
         model.addAttribute("userReview",    userReview.orElse(null));
         model.addAttribute("currentUserId", su.getId());
+        model.addAttribute("circles",       kitchenCircleService.getMyCircles(su.getId()));
 
         return "user/recipe-detail";
     }
@@ -124,6 +193,9 @@ public class CommunityController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
         if (su == null) return "redirect:/login";
+        if (!kitchenCircleService.canViewRecipe(id, su.getId())) {
+            return "redirect:/app/community";
+        }
 
         try {
             reviewService.addReview(id, su.getId(), rating, comment);
@@ -146,6 +218,9 @@ public class CommunityController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
         if (su == null) return "redirect:/login";
+        if (!kitchenCircleService.canViewRecipe(id, su.getId())) {
+            return "redirect:/app/community";
+        }
 
         try {
             reviewService.addReply(id, parentId, su.getId(), comment);
@@ -169,6 +244,9 @@ public class CommunityController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
         if (su == null) return "redirect:/login";
+        if (!kitchenCircleService.canViewRecipe(id, su.getId())) {
+            return "redirect:/app/community";
+        }
 
         try {
             reviewService.editReview(reviewId, su.getId(), comment, rating);
@@ -190,6 +268,9 @@ public class CommunityController {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
         if (su == null) return "redirect:/login";
+        if (!kitchenCircleService.canViewRecipe(id, su.getId())) {
+            return "redirect:/app/community";
+        }
 
         try {
             reviewService.deleteReview(reviewId, su.getId(), false);
