@@ -52,13 +52,15 @@ public class CommunityController {
     public String community(@RequestParam(required = false) String q,
                             @RequestParam(required = false) Long tagId,
                             @RequestParam(defaultValue = "0") int page,
+                            @RequestParam(defaultValue = "0") int circlePage,
                             HttpSession session,
                             Model model) {
 
         SessionUser su = (SessionUser) session.getAttribute("USER");
         if (su == null) return "redirect:/login";
 
-        List<Recipe> all = recipeService.filterByTitleAndTag(kitchenCircleService.getFeed(su.getId(), null), q, tagId);
+        List<Recipe> feed = kitchenCircleService.getFeed(su.getId(), null);
+        List<Recipe> all = recipeService.filterByTitleAndTag(feed, q, tagId);
 
         // 2) Phân trang an toàn
         int pageSize     = 12;
@@ -77,17 +79,28 @@ public class CommunityController {
         model.addAttribute("keyword",       q);
         model.addAttribute("selectedTagId", tagId);
         model.addAttribute("allTags",       tagService.getActiveTags());
-        model.addAttribute("circles",       kitchenCircleService.getOwnedCircles(su.getId()));
-        model.addAttribute("ownedCircles",  kitchenCircleService.getOwnedCircles(su.getId()));
+        var ownedCircles = kitchenCircleService.getOwnedCircles(su.getId());
+        int circlePageSize = 3;
+        int totalCircles = ownedCircles.size();
+        int totalCirclePages = Math.max(1, (int) Math.ceil(totalCircles / (double) circlePageSize));
+        circlePage = Math.max(0, Math.min(circlePage, totalCirclePages - 1));
+        int circleStart = circlePage * circlePageSize;
+        int circleEnd = Math.min(circleStart + circlePageSize, totalCircles);
+        model.addAttribute("circles", totalCircles == 0 ? List.of() : ownedCircles.subList(circleStart, circleEnd));
+        model.addAttribute("ownedCircles",  ownedCircles);
         model.addAttribute("pendingInvites", kitchenCircleService.getPendingInvites(su.getId()));
         model.addAttribute("recipeTagMap", recipeService.getTagMap(currentRecipes));
-        model.addAttribute("searchSuggestions", kitchenCircleService.getFeed(su.getId(), null).stream().map(Recipe::getTitle).distinct().toList());
+        model.addAttribute("searchSuggestions", feed.stream().map(Recipe::getTitle).distinct().toList());
+        model.addAttribute("searchSuggestionRecipes", feed);
         model.addAttribute("recipeAuthors", userRepo.findAllById(
                 currentRecipes.stream().map(Recipe::getUserId).collect(java.util.stream.Collectors.toSet())
         ).stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u)));
         model.addAttribute("pageNum",       page);
         model.addAttribute("totalPages",    totalPages);
         model.addAttribute("totalRecipes",  totalRecipes);
+        model.addAttribute("circlePageNum", circlePage);
+        model.addAttribute("totalCirclePages", totalCirclePages);
+        model.addAttribute("totalCircles", totalCircles);
 
         return "user/community-home";
     }
@@ -127,7 +140,8 @@ public class CommunityController {
             model.addAttribute("recipeAuthors", userRepo.findAllById(
                     currentRecipes.stream().map(Recipe::getUserId).collect(java.util.stream.Collectors.toSet())
             ).stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u)));
-            model.addAttribute("searchSuggestions", all.stream().map(Recipe::getTitle).distinct().toList());
+            model.addAttribute("searchSuggestions", kitchenCircleService.getCircleFeed(su.getId(), circleId, null, null).stream().map(Recipe::getTitle).distinct().toList());
+            model.addAttribute("searchSuggestionRecipes", kitchenCircleService.getCircleFeed(su.getId(), circleId, null, null));
             model.addAttribute("pageNum", page);
             model.addAttribute("totalPages", totalPages);
             model.addAttribute("totalRecipes", totalRecipes);
@@ -177,6 +191,10 @@ public class CommunityController {
         model.addAttribute("userReview",    userReview.orElse(null));
         model.addAttribute("currentUserId", su.getId());
         model.addAttribute("circles",       kitchenCircleService.getMyCircles(su.getId()));
+        model.addAttribute("recipeTags", tagService.getTagsByRecipe(id).stream()
+                .map(RecipeTag::getTag)
+                .filter(java.util.Objects::nonNull)
+                .toList());
 
         return "user/recipe-detail";
     }

@@ -194,6 +194,10 @@ public class UserRecipeController {
         model.addAttribute("isOwner", isOwner);
         model.addAttribute("circles", kitchenCircleService.getOwnedCircles(su.getId()));
         model.addAttribute("recipeShares", kitchenCircleService.getSharesForRecipe(su.getId(), id));
+        model.addAttribute("recipeTags", tagService.getTagsByRecipe(id).stream()
+                .map(com.example.recipediscovery.model.RecipeTag::getTag)
+                .filter(java.util.Objects::nonNull)
+                .toList());
 
         return "user/recipe-detail";
     }

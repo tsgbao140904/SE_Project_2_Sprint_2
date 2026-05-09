@@ -217,9 +217,10 @@
         <div class="hero-bottom">
           <div>
             <span class="hero-cat mb-2"
-                  th:style="'background:' + ${(recipe.userCategory != null and recipe.userCategory.colorCode != null) ? recipe.userCategory.colorCode : '#22c55e'}">
-              <span th:text="${(recipe.userCategory != null and recipe.userCategory.icon != null) ? recipe.userCategory.icon : '🍽️'}"></span>
-              <span th:text="${(recipe.userCategory != null and recipe.userCategory.name != null) ? recipe.userCategory.name : 'Chưa phân loại'}"></span>
+                  th:with="primaryTag=${recipeTags != null and !#lists.isEmpty(recipeTags) ? recipeTags[0] : null}"
+                  th:style="'background:' + ${(primaryTag != null and primaryTag.colorCode != null) ? primaryTag.colorCode : '#64748b'}">
+              <i class="fa-solid fa-tag"></i>
+              <span th:text="${primaryTag != null ? primaryTag.name : 'Chưa phân loại'}"></span>
             </span>
             <h1 class="hero-title" th:text="${recipe.title}">Tên công thức</h1>
           </div>
@@ -271,6 +272,11 @@
             <span th:if="${recipe.fat != null and recipe.fat > 0}" class="meta-chip meta-chip-fat">
               <i class="fa-solid fa-droplet"></i>
               <span th:text="${recipe.fat} + 'g fat'">12g fat</span>
+            </span>
+            <span th:each="t : ${recipeTags}" class="meta-chip"
+                  th:style="'border-color:' + ${t.colorCode} + '; color:' + ${t.colorCode}">
+              <i class="fa-solid fa-tag"></i>
+              <span th:text="${t.name}">Tag</span>
             </span>
           </div>
 

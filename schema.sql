@@ -26,18 +26,7 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
--- 2. CATEGORIES (hệ thống)
--- =====================================================
-CREATE TABLE IF NOT EXISTS categories (
-  id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(50) NOT NULL UNIQUE,
-  color_code VARCHAR(50) NOT NULL DEFAULT '#4caf50',
-  icon VARCHAR(50) DEFAULT 'utensils',
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- =====================================================
--- 3. USER CUSTOM CATEGORIES
+-- 2. USER CUSTOM CATEGORIES (legacy, kept for old data)
 -- =====================================================
 CREATE TABLE IF NOT EXISTS user_categories (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -52,13 +41,12 @@ CREATE TABLE IF NOT EXISTS user_categories (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
--- 4. RECIPES (đã bao gồm nutrition fields)
+-- 3. RECIPES (đã bao gồm nutrition fields; khám phá ẩm thực dùng recipe_tags)
 -- =====================================================
 CREATE TABLE IF NOT EXISTS recipes (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   user_id BIGINT NOT NULL,
   user_category_id BIGINT NULL,
-  category_id BIGINT NULL,
   title VARCHAR(150) NOT NULL,
   ingredients TEXT NOT NULL,
   instructions TEXT NOT NULL,
@@ -83,13 +71,13 @@ CREATE TABLE IF NOT EXISTS recipes (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
+  INDEX idx_recipes_user_updated (user_id, updated_at),
   CONSTRAINT fk_recipes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  CONSTRAINT fk_recipes_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
   CONSTRAINT fk_recipes_user_category FOREIGN KEY (user_category_id) REFERENCES user_categories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
--- 5. KITCHEN CIRCLE PRIVATE SHARING
+-- 4. KITCHEN CIRCLE PRIVATE SHARING
 -- =====================================================
 CREATE TABLE IF NOT EXISTS kitchen_circles (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -144,7 +132,7 @@ CREATE TABLE IF NOT EXISTS recipe_shares (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
--- 6. FAVORITES
+-- 5. FAVORITES
 -- =====================================================
 CREATE TABLE IF NOT EXISTS favorites (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -248,6 +236,7 @@ CREATE TABLE IF NOT EXISTS recipe_tags (
     tag_id     BIGINT    NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_recipe_tag (recipe_id, tag_id),
+    INDEX idx_rt_recipe (recipe_id),
     INDEX idx_rt_tag (tag_id),
     CONSTRAINT fk_rt_recipe FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
     CONSTRAINT fk_rt_tag    FOREIGN KEY (tag_id)     REFERENCES tags(id)    ON DELETE CASCADE
@@ -369,7 +358,7 @@ INSERT INTO users (full_name, email, password, role)
 VALUES ('Admin', 'admin@recipe.com', 'admin123', 'ADMIN');
 
 -- Sample tags
-INSERT INTO tags (name, slug, color_code) VALUES
+INSERT IGNORE INTO tags (name, slug, color_code) VALUES
 ('Món Việt',    'mon-viet',    '#e53e3e'),
 ('Món Âu',      'mon-au',      '#3182ce'),
 ('Ăn Chay',     'an-chay',     '#38a169'),
@@ -383,7 +372,7 @@ INSERT INTO tags (name, slug, color_code) VALUES
 INSERT IGNORE INTO users (full_name, email, password, role, avatar_url) VALUES
 ('Nguyễn Thái Bảo', 'thaibao9714@gmail.com', '123456', 'USER',
  'https://ui-avatars.com/api/?name=Thai+Bao&background=4caf50&color=fff');
-
+-
 -- Vài user phụ
 INSERT IGNORE INTO users (full_name, email, password, role, avatar_url) VALUES
 ('Trần Minh Khoa', 'minhkhoa@example.com', 'pass', 'USER',

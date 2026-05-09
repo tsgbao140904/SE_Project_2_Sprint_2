@@ -44,25 +44,21 @@
     .macro-carbs   { background: #eff6ff; color: #3730a3; }
     .macro-fat     { background: #fce7f3; color: #be123c; }
 
-    .suggest-card {
-        border: 1px solid var(--gray-200) !important;
-        border-radius: var(--radius-md) !important;
-        box-shadow: var(--shadow-xs) !important;
-        transition: transform .25s, box-shadow .25s;
-        cursor: pointer;
-        overflow: hidden;
-        background: #fff;
-    }
-    .suggest-card:hover {
-        transform: translateY(-5px);
-        box-shadow: var(--shadow-md) !important;
-        border-color: var(--green-300) !important;
-    }
     .assessment-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:10px; }
     .assessment-card { background:#fff; border:1px solid rgba(148,163,184,.25); border-radius:12px; padding:12px; }
     .plan-box { background:#fff; border:1px solid rgba(148,163,184,.25); border-radius:14px; padding:16px; }
     .plan-day { display:grid; grid-template-columns: 92px 1fr; gap:10px; padding:10px 0; border-bottom:1px dashed #e2e8f0; }
     .plan-day:last-child { border-bottom:0; }
+    .plan-menu { display:inline-flex; gap:6px; padding:5px; border-radius:12px; background:#f8fafc; border:1px solid rgba(148,163,184,.24); }
+    .plan-menu button { border:0; background:transparent; color:#475569; border-radius:9px; padding:8px 14px; font-weight:800; font-size:13px; }
+    .plan-menu button.active { background:#0f766e; color:#fff; box-shadow:0 8px 18px rgba(15,118,110,.22); }
+    .chat-box { background:#fff; border:1px solid rgba(148,163,184,.25); border-radius:14px; overflow:hidden; }
+    .chat-log { height:260px; overflow-y:auto; padding:14px; background:linear-gradient(180deg,#f8fafc,#fff); }
+    .chat-msg { max-width:86%; margin-bottom:10px; padding:10px 12px; border-radius:13px; font-size:14px; line-height:1.5; white-space:pre-line; }
+    .chat-msg.bot { background:#ecfdf5; color:#064e3b; border:1px solid #bbf7d0; }
+    .chat-msg.user { background:#0f766e; color:#fff; margin-left:auto; }
+    .chat-input-row { display:flex; gap:8px; padding:12px; border-top:1px solid rgba(148,163,184,.22); }
+    .chat-input-row input { min-width:0; }
     @media (max-width: 767.98px) { .assessment-grid { grid-template-columns:1fr; } .plan-day { grid-template-columns:1fr; } }
 </style>
 <body>
@@ -210,34 +206,39 @@
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                                 <div>
                                     <h6 class="fw-bold mb-1"><i class="fa-solid fa-calendar-check text-success me-1"></i>Lên thực đơn theo nhu cầu</h6>
-                                    <small class="text-muted">Chọn chu kỳ để nhận khung thực đơn thực tế theo calo vừa tính.</small>
+                                    <small class="text-muted">Chọn ngày, tuần hoặc tháng để xem khung calo theo bữa.</small>
                                 </div>
-                                <select id="planRange" class="form-select" style="max-width:180px" onchange="renderMealPlan()">
-                                    <option value="day">Từng ngày</option>
-                                    <option value="week" selected>Từng tuần</option>
-                                    <option value="month">Từng tháng</option>
-                                </select>
+                                <div class="plan-menu" role="group" aria-label="Chu kỳ thực đơn">
+                                    <button type="button" data-range="day" onclick="setPlanRange('day')">Ngày</button>
+                                    <button type="button" data-range="week" class="active" onclick="setPlanRange('week')">Tuần</button>
+                                    <button type="button" data-range="month" onclick="setPlanRange('month')">Tháng</button>
+                                </div>
                             </div>
                             <div id="mealPlanOutput"></div>
                         </div>
 
-                        <div class="text-center">
-                            <button type="button" class="btn btn-outline-success rounded-pill px-5"
-                                    onclick="suggestRecipes()">
-                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Gợi ý công thức phù hợp
-                            </button>
-                        </div>
-
-                        <div id="suggestionResult" class="mt-4 d-none">
-                            <h6 class="text-center fw-bold text-success mb-3">
-                                <i class="fa-solid fa-stars me-1"></i>
-                                Đề xuất <span id="suggestionCount">0</span> công thức phù hợp
-                            </h6>
-                            <div id="suggestionList" class="row g-3"></div>
-                            <div id="noSuggestion" class="text-center py-4 text-muted d-none">
-                                <i class="fa-regular fa-face-meh fs-1 d-block mb-2 opacity-50"></i>
-                                <p class="fw-semibold mb-1">Chưa có công thức nào phù hợp</p>
-                                <small>Thử thêm công thức cá nhân hoặc xem Vòng Bếp nhé!</small>
+                        <div class="chat-box">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <div>
+                                    <h6 class="fw-bold mb-0"><i class="fa-solid fa-comments text-success me-1"></i>Chatbot dinh dưỡng</h6>
+                                    <small class="text-muted">Miễn phí, chạy trong trình duyệt.</small>
+                                </div>
+                                <span class="badge bg-soft-success">AI local</span>
+                            </div>
+                            <div id="chatLog" class="chat-log" aria-live="polite">
+                                <div class="chat-msg bot">Bạn có thể hỏi về calo, macros, giảm cân, tăng cân, thực đơn ngày/tuần/tháng hoặc cách chia bữa theo kết quả vừa tính.</div>
+                            </div>
+                            <form class="chat-input-row" onsubmit="sendChat(event)">
+                                <input id="chatInput" class="form-control" autocomplete="off"
+                                       placeholder="VD: Tôi muốn giảm cân thì ăn bao nhiêu calo?">
+                                <button class="btn btn-success rounded-3 px-3" type="submit">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                            <div class="px-3 pb-3 d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="quickAsk('Gợi ý thực đơn 1 ngày')">Thực đơn ngày</button>
+                                <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="quickAsk('Tôi muốn giảm cân')">Giảm cân</button>
+                                <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="quickAsk('Tôi muốn tăng cơ')">Tăng cơ</button>
                             </div>
                         </div>
                     </div>
@@ -263,9 +264,8 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     let userCalo = 0;
-    let currentPage = 0;
-    let hasMorePages = true;
-    let isLoading = false;
+    let selectedPlanRange = 'week';
+    let nutritionContext = null;
 
     function calculate() {
         const h   = parseFloat(document.getElementById('height').value)   || 0;
@@ -300,20 +300,38 @@
 
         document.getElementById('resultSection').classList.remove('d-none');
         document.getElementById('placeholderMsg').classList.add('d-none');
-        const sr = document.getElementById('suggestionResult');
-        if (sr) sr.classList.add('d-none');
 
-        currentPage = 0;
-        hasMorePages = true;
-        document.getElementById('suggestionList').innerHTML = '';
-        const lm = document.getElementById('loadMoreContainer');
-        if (lm) lm.remove();
+        nutritionContext = {
+            height: h,
+            weight: w,
+            age: a,
+            gender: g,
+            activity: act,
+            calories: userCalo,
+            protein: Math.round((userCalo * 0.30) / 4),
+            carbs: Math.round((userCalo * 0.40) / 4),
+            fat: Math.round((userCalo * 0.30) / 9),
+            bmi,
+            bmiNote,
+            goalAdvice
+        };
+
+        renderMealPlan();
+        resetChat();
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setPlanRange(range) {
+        selectedPlanRange = range;
+        document.querySelectorAll('.plan-menu button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.range === range);
+        });
         renderMealPlan();
     }
 
     function renderMealPlan() {
         if (!userCalo) return;
-        const range = document.getElementById('planRange').value;
+        const range = selectedPlanRange;
         const days = range === 'day' ? 1 : (range === 'week' ? 7 : 30);
         const labels = ['Ngày 1','Ngày 2','Ngày 3','Ngày 4','Ngày 5','Ngày 6','Ngày 7'];
         const breakfast = Math.round(userCalo * 0.25);
@@ -338,95 +356,106 @@
         document.getElementById('mealPlanOutput').innerHTML = rows.join('') + `<div class="alert alert-info mt-3 mb-0">${note}</div>`;
     }
 
-    function suggestRecipes() {
-        if (isLoading || !hasMorePages) return;
-        isLoading = true;
+    function resetChat() {
+        const chatLog = document.getElementById('chatLog');
+        if (!chatLog || !nutritionContext) return;
+        chatLog.innerHTML = '';
+        addChatMessage('bot', buildIntroAnswer());
+    }
 
-        const list = document.getElementById('suggestionList');
-        const container = document.getElementById('loadMoreContainer');
+    function sendChat(event) {
+        event.preventDefault();
+        const input = document.getElementById('chatInput');
+        const question = (input.value || '').trim();
+        if (!question) return;
+        addChatMessage('user', question);
+        input.value = '';
+        setTimeout(() => addChatMessage('bot', answerQuestion(question)), 180);
+    }
 
-        if (currentPage === 0) {
-            list.innerHTML = `<div class="col-12 text-center py-4">
-                <div class="spinner-border text-success" role="status">
-                    <span class="visually-hidden">Đang tìm...</span>
-                </div>
-            </div>`;
-            document.getElementById('suggestionResult').classList.remove('d-none');
+    function quickAsk(text) {
+        const input = document.getElementById('chatInput');
+        input.value = text;
+        sendChat(new Event('submit'));
+    }
+
+    function addChatMessage(role, text) {
+        const chatLog = document.getElementById('chatLog');
+        const div = document.createElement('div');
+        div.className = `chat-msg ${role}`;
+        div.textContent = text;
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function buildIntroAnswer() {
+        const c = nutritionContext;
+        return `Mình đã tính được khoảng ${c.calories.toLocaleString('vi-VN')} kcal/ngày.\nMacros tham khảo: ${c.protein}g protein, ${c.carbs}g carb, ${c.fat}g fat.\nBMI hiện tại: ${c.bmi.toFixed(1)} (${c.bmiNote}). Bạn có thể hỏi tiếp theo mục tiêu cụ thể.`;
+    }
+
+    function answerQuestion(question) {
+        if (!nutritionContext) {
+            return 'Bạn hãy tính nhu cầu calo trước, sau đó mình sẽ dựa trên kết quả đó để trả lời chính xác hơn.';
+        }
+        const q = question.toLowerCase();
+        const c = nutritionContext;
+        const maintain = c.calories;
+        const cut = Math.max(1200, maintain - 350);
+        const bulk = maintain + 300;
+        const breakfast = Math.round(maintain * 0.25);
+        const lunch = Math.round(maintain * 0.35);
+        const dinner = Math.round(maintain * 0.30);
+        const snack = Math.round(maintain * 0.10);
+
+        if (q.includes('giảm') || q.includes('giam') || q.includes('cut') || q.includes('mỡ') || q.includes('mo')) {
+            return `Nếu mục tiêu là giảm cân, bắt đầu quanh ${cut.toLocaleString('vi-VN')} kcal/ngày trong 2 tuần.\nGiữ protein khoảng ${c.protein}-${c.protein + 20}g/ngày, ưu tiên thịt nạc, cá, trứng, đậu hũ, rau nhiều xơ và giảm nước ngọt/đồ chiên.`;
+        }
+        if (q.includes('tăng') || q.includes('tang') || q.includes('cơ') || q.includes('co') || q.includes('bulk')) {
+            return `Nếu muốn tăng cơ hoặc tăng cân sạch, bắt đầu quanh ${bulk.toLocaleString('vi-VN')} kcal/ngày.\nProtein nên đạt ít nhất ${c.protein}g/ngày, chia 3-4 bữa và kết hợp tập kháng lực đều.`;
+        }
+        if (q.includes('macro') || q.includes('protein') || q.includes('carb') || q.includes('fat')) {
+            return `Macros tham khảo theo kết quả hiện tại:\nProtein: ${c.protein}g/ngày\nCarb: ${c.carbs}g/ngày\nFat: ${c.fat}g/ngày\nBạn có thể tăng protein thêm 10-20g nếu đang tập luyện nhiều.`;
+        }
+        if (q.includes('ngày') || q.includes('ngay') || q.includes('thực đơn') || q.includes('thuc don')) {
+            return `Khung 1 ngày quanh ${maintain.toLocaleString('vi-VN')} kcal:\nSáng: ${breakfast} kcal\nTrưa: ${lunch} kcal\nTối: ${dinner} kcal\nBữa phụ: ${snack} kcal\nMỗi bữa nên có đủ protein, tinh bột chính và rau.`;
+        }
+        if (q.includes('tuần') || q.includes('tuan')) {
+            return `Với thực đơn tuần, hãy giữ tổng calo trung bình khoảng ${maintain.toLocaleString('vi-VN')} kcal/ngày.\nLuân phiên 3 nguồn protein chính, 2-3 loại tinh bột và nhiều rau khác màu để dễ bám kế hoạch.`;
+        }
+        if (q.includes('tháng') || q.includes('thang')) {
+            return `Với kế hoạch tháng, dùng chu kỳ 7 ngày rồi đổi nguyên liệu mỗi tuần.\nTheo dõi cân nặng trung bình mỗi tuần: nếu không đổi sau 14 ngày, điều chỉnh tăng/giảm 100-150 kcal/ngày.`;
+        }
+        if (q.includes('bmi') || q.includes('chỉ số') || q.includes('chi so')) {
+            return `BMI của bạn là ${c.bmi.toFixed(1)} (${c.bmiNote}). BMI chỉ là chỉ số tham khảo, nên theo dõi thêm vòng eo, sức khỏe và mức vận động.`;
+        }
+        if (q.includes('xin chào') || q.includes('hello') || q.includes('hi ') || q === 'hi') {
+            return `Chào bạn. Mình có thể hỗ trợ về calo, macros, chia bữa, lựa chọn món, cách nấu lành mạnh, kế hoạch tập luyện cơ bản và cách theo dõi tiến độ dựa trên mức ${maintain.toLocaleString('vi-VN')} kcal/ngày của bạn.`;
+        }
+        if (q.includes('uống nước') || q.includes('uong nuoc') || q.includes('nước mỗi ngày') || q.includes('nuoc moi ngay')) {
+            const waterMin = Math.round(c.weight * 30 / 100) / 10;
+            const waterMax = Math.round(c.weight * 40 / 100) / 10;
+            return `Lượng nước tham khảo cho cân nặng ${c.weight}kg là khoảng ${waterMin}-${waterMax} lít/ngày. Nếu vận động nhiều hoặc trời nóng, tăng thêm 300-700ml và theo dõi màu nước tiểu.`;
+        }
+        if (q.includes('tập') || q.includes('tap') || q.includes('gym') || q.includes('cardio') || q.includes('workout')) {
+            return `Về vận động: nếu mục tiêu giảm mỡ, kết hợp 2-4 buổi tập kháng lực/tuần và 6.000-10.000 bước/ngày. Nếu tăng cơ, ưu tiên tập kháng lực tiến bộ dần, ngủ đủ và giữ calo quanh ${bulk.toLocaleString('vi-VN')} kcal/ngày.`;
+        }
+        if (q.includes('ngủ') || q.includes('ngu') || q.includes('sleep')) {
+            return `Giấc ngủ ảnh hưởng trực tiếp đến đói, phục hồi và hiệu suất tập. Hãy nhắm 7-9 giờ/đêm, hạn chế caffeine sau chiều và giữ giờ ngủ ổn định nếu đang theo kế hoạch calo.`;
+        }
+        if (q.includes('tiểu đường') || q.includes('tieu duong') || q.includes('huyết áp') || q.includes('huyet ap') || q.includes('bệnh') || q.includes('benh')) {
+            return `Nếu bạn có bệnh nền, hãy xem kết quả này là tham khảo và hỏi bác sĩ/dietitian trước khi đổi chế độ ăn. Về nguyên tắc chung: ưu tiên thực phẩm ít chế biến, nhiều xơ, protein nạc và theo dõi phản ứng cơ thể.`;
+        }
+        if (q.includes('nấu') || q.includes('nau') || q.includes('chiên') || q.includes('chien') || q.includes('luộc') || q.includes('luoc')) {
+            return `Để món thực tế hơn mà vẫn kiểm soát calo: ưu tiên luộc, hấp, áp chảo ít dầu, nướng; cân dầu ăn vì 1 muỗng canh dầu khoảng 120 kcal. Dùng gia vị mạnh như tỏi, tiêu, ớt, chanh để món đậm vị mà không cần nhiều sốt.`;
+        }
+        if (q.includes('mua') || q.includes('đi chợ') || q.includes('di cho') || q.includes('shopping')) {
+            return `Danh sách mua cơ bản: protein nạc (ức gà, cá, trứng, đậu hũ), tinh bột tốt (gạo, khoai, yến mạch), rau nhiều màu, trái cây, sữa chua không đường và gia vị ít đường. Chọn món theo khẩu phần để bám mức ${maintain.toLocaleString('vi-VN')} kcal/ngày.`;
+        }
+        if (q.includes('công thức') || q.includes('cong thuc') || q.includes('harris') || q.includes('tính thế nào') || q.includes('tinh the nao')) {
+            return `Trang này dùng Harris-Benedict: tính BMR từ giới tính, cân nặng, chiều cao, tuổi rồi nhân hệ số vận động. Kết quả ${maintain.toLocaleString('vi-VN')} kcal/ngày là điểm bắt đầu, sau 2 tuần nên điều chỉnh theo cân nặng trung bình.`;
         }
 
-        fetch(`/app/api/recipes/suggest?calo=${userCalo}&page=${currentPage}&size=12`)
-            .then(res => { if (!res.ok) throw new Error(); return res.json(); })
-            .then(data => {
-                if (currentPage === 0) {
-                    document.getElementById('suggestionCount').textContent = data.total || 0;
-                }
-                hasMorePages = data.hasMore;
-
-                const html = (data.recipes || []).map(r => {
-                    const title      = (r.title && String(r.title).trim()) ? String(r.title).trim() : 'Không tên';
-                    const calories   = r.calories ?? 0;
-                    const cookTime   = r.cookingTime ?? 0;
-                    const img        = r.imageUrl || 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=260&fit=crop';
-                    const catColor   = (r.userCategory && r.userCategory.colorCode) || '#22c55e';
-                    const catIcon    = (r.userCategory && r.userCategory.icon) || '';
-                    const catName    = (r.userCategory && r.userCategory.name) || 'Khác';
-                    const diff       = Math.max(0, userCalo - calories);
-
-                    return `
-                        <div class="col-6 col-md-4">
-                            <div class="suggest-card h-100"
-                                 onclick="window.location.href='/app/recipes/${r.id}'">
-                                <div class="position-relative">
-                                    <img src="${img}" alt="${title}"
-                                         style="width:100%;height:130px;object-fit:cover;">
-                                    <span class="position-absolute top-0 end-0 m-2 badge rounded-pill text-white"
-                                          style="background:${catColor};font-size:10px;">${catIcon} ${catName}</span>
-                                </div>
-                                <div class="p-3">
-                                    <h6 class="fw-bold mb-2" style="font-size:14px;line-height:1.3">${title}</h6>
-                                    <div class="d-flex justify-content-between small text-muted mb-1">
-                                        <span><i class="fa-solid fa-fire text-danger me-1"></i>${calories} calo</span>
-                                        <span><i class="fa-regular fa-clock text-success me-1"></i>${cookTime} phút</span>
-                                    </div>
-                                    <div class="text-success small fw-semibold">
-                                        <i class="fa-solid fa-circle-check me-1"></i>Dưới ${diff} calo so với nhu cầu
-                                    </div>
-                                </div>
-                            </div>
-                        </div>`;
-                }).join('');
-
-                if (currentPage === 0) list.innerHTML = html;
-                else list.innerHTML += html;
-
-                if (container) container.remove();
-
-                if (hasMorePages) {
-                    list.insertAdjacentHTML('afterend', `
-                        <div id="loadMoreContainer" class="col-12 text-center mt-4 mb-2">
-                            <button class="btn btn-outline-success rounded-pill px-5"
-                                    onclick="suggestRecipes()">
-                                <i class="fa-solid fa-circle-arrow-down me-1"></i>Xem thêm
-                            </button>
-                        </div>`);
-                }
-
-                if ((data.recipes || []).length === 0 && currentPage === 0) {
-                    list.innerHTML = '';
-                    document.getElementById('noSuggestion').classList.remove('d-none');
-                } else {
-                    document.getElementById('noSuggestion').classList.add('d-none');
-                }
-
-                currentPage++;
-                isLoading = false;
-            })
-            .catch(() => {
-                list.innerHTML += `<div class="col-12 text-center text-danger py-3">
-                    <i class="fa-solid fa-wifi fs-2 d-block mb-2"></i>
-                    <p>Không thể tải gợi ý. Vui lòng thử lại!</p></div>`;
-                isLoading = false;
-            });
+        return `Mình chưa có mô hình cloud như ChatGPT vì tính năng này đang chạy miễn phí ngay trong trình duyệt, nhưng mình vẫn có thể hỗ trợ theo ngữ cảnh dinh dưỡng của bạn.\nVới mức ${maintain.toLocaleString('vi-VN')} kcal/ngày, hãy nói rõ mục tiêu hoặc chủ đề hơn, ví dụ: giảm cân, tăng cơ, tập luyện, uống nước, đi chợ, cách nấu, thực đơn ngày/tuần/tháng hoặc giải thích công thức tính.`;
     }
 </script>
 </body>

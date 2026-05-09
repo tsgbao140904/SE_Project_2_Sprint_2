@@ -31,13 +31,13 @@
     .member-row:last-child { border-bottom: 0; }
     .circle-feed-card { height: 100%; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid rgba(148,163,184,.24); box-shadow: 0 12px 30px rgba(15,23,42,.07); cursor: pointer; transition: transform .18s, box-shadow .18s; }
     .circle-feed-card:hover { transform: translateY(-4px); box-shadow: 0 22px 46px rgba(15,23,42,.14); }
-    .circle-card-img { height: 210px; position: relative; overflow: hidden; }
+    .circle-card-img { height: 204px; position: relative; overflow: hidden; }
     .circle-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
     .circle-feed-card:hover .circle-card-img img { transform: scale(1.05); }
     .privacy-pill { position:absolute; top:12px; left:12px; display:inline-flex; gap:6px; align-items:center; padding:7px 11px; border-radius:999px; background:rgba(15,23,42,.68); color:#fff; font-size:12px; font-weight:800; }
     .circle-author { position:absolute; left:12px; right:12px; bottom:12px; color:#fff; display:flex; align-items:center; gap:8px; text-shadow:0 1px 8px rgba(0,0,0,.4); }
     .circle-author img { width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.9); }
-    .circle-card-body { padding: 16px; }
+    .circle-card-body { padding: 16px; min-height:210px; display:flex; flex-direction:column; }
     .circle-title { font-size:17px; font-weight:850; color:#10201d; line-height:1.3; margin-bottom:8px; }
     @media (max-width: 991.98px) { .circle-panel-grid { grid-template-columns: 1fr; } .circle-hero { flex-direction: column; align-items: flex-start; } }
 </style>
@@ -58,8 +58,13 @@
                     <div class="badge bg-light text-dark rounded-3 px-3 py-2 mb-2">
                         <i class="fa-solid fa-utensils me-1"></i><span th:text="${totalRecipes}">0</span> công thức
                     </div>
-                    <div th:if="${isOwner}" class="small text-white-50">
-                        Link mời: <span class="text-white" th:text="@{/app/community/invite/{token}(token=${circle.inviteToken})}">link</span>
+                    <div th:if="${isOwner}" class="invite-copy-hero">
+                        <span class="invite-copy-text" th:text="@{/app/community/invite/{token}(token=${circle.inviteToken})}">link</span>
+                        <button class="btn btn-light btn-sm rounded-3 copy-link-btn"
+                                type="button"
+                                th:attr="data-copy-path=@{/app/community/invite/{token}(token=${circle.inviteToken})}">
+                            <i class="fa-regular fa-copy me-1"></i>Copy
+                        </button>
                     </div>
                 </div>
             </section>
@@ -71,13 +76,10 @@
 
             <div class="circle-panel-grid">
                 <div class="content-card">
-                    <form class="row g-2 align-items-end" th:action="@{/app/community/circles/{id}(id=${circle.id})}" method="get">
+                    <form class="row g-2 align-items-end" th:action="@{/app/community/circles/{id}(id=${circle.id})} + '#recipe-results'" method="get">
                         <div class="col-md-7">
                             <label class="form-label"><i class="fa-solid fa-magnifying-glass text-success me-1"></i>Tìm kiếm</label>
-                            <input type="search" name="q" class="form-control" list="circle-title-suggestions" th:value="${keyword}" placeholder="Chỉ tìm theo title">
-                            <datalist id="circle-title-suggestions">
-                                <option th:each="s : ${searchSuggestions}" th:value="${s}"></option>
-                            </datalist>
+                            <input type="search" name="q" class="form-control" th:value="${keyword}" placeholder="Tìm món trong Vòng Bếp này...">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label"><i class="fa-solid fa-tags text-success me-1"></i>Tag</label>
@@ -87,7 +89,7 @@
                             </select>
                         </div>
                         <div class="col-md-2">
-                            <button class="btn btn-success w-100 rounded-3" type="submit"><i class="fa-solid fa-filter me-1"></i>Lọc</button>
+                            <button class="btn btn-success w-100 rounded-3 filter-action-btn" type="submit"><i class="fa-solid fa-filter me-1"></i>Lọc</button>
                         </div>
                     </form>
                 </div>
@@ -112,6 +114,16 @@
                 </aside>
             </div>
 
+            <div class="recipe-search-data d-none" aria-hidden="true">
+                <div th:each="s : ${searchSuggestionRecipes}"
+                     class="recipe-search-option"
+                     th:attr="data-title=${s.title},
+                              data-image=${s.imageUrl != null and !#strings.isEmpty(s.imageUrl) ? s.imageUrl : 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=160&h=120&fit=crop'},
+                              data-calories=${s.calories != null ? s.calories : 0},
+                              data-time=${s.cookingTime != null ? s.cookingTime : 0}"></div>
+            </div>
+
+            <section id="recipe-results" class="results-anchor">
             <div class="row g-4">
                 <div class="col-sm-6 col-md-4 col-xl-3" th:each="r : ${recipes}" th:with="author=${recipeAuthors != null ? recipeAuthors[r.userId] : null}">
                     <div class="circle-feed-card" role="link" tabindex="0"
@@ -121,6 +133,13 @@
                         <div class="circle-card-img">
                             <img th:src="${r.imageUrl} ?: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&h=320&fit=crop'" alt="recipe" loading="lazy">
                             <span class="privacy-pill"><i class="fa-solid fa-lock"></i>Trong group</span>
+                            <span class="category-pill tag-card-pill"
+                                  th:with="tags=${recipeTagMap != null ? recipeTagMap[r.id] : null},
+                                           primaryTag=${tags != null and !#lists.isEmpty(tags) ? tags[0] : null}"
+                                  th:style="'--tag-color:' + ${(primaryTag != null and primaryTag.colorCode != null) ? primaryTag.colorCode : '#64748b'}">
+                                <i class="fa-solid fa-tag"></i>
+                                <span th:text="${primaryTag != null ? primaryTag.name : 'Chưa phân loại'}">Chưa phân loại</span>
+                            </span>
                             <div class="circle-author">
                                 <img th:src="${author != null ? author.avatarUrl : 'https://ui-avatars.com/api/?name=User&background=22c55e&color=fff'}" alt="">
                                 <strong th:text="${author != null ? author.fullName : 'Người dùng'}">Người dùng</strong>
@@ -129,9 +148,10 @@
                         <div class="circle-card-body">
                             <div class="circle-title" th:text="${r.title}">Tên công thức</div>
                             <div class="text-muted small preline-clamp" th:text="${r.ingredients}">Nguyên liệu</div>
-                            <div class="d-flex flex-wrap gap-2 mt-3">
+                            <div class="d-flex flex-wrap gap-2 mt-auto pt-3">
                                 <span class="meta-chip meta-chip-fire"><i class="fa-solid fa-fire"></i><span th:text="${(r.calories != null ? r.calories : 0)} + ' calo'">0</span></span>
                                 <span class="meta-chip meta-chip-time"><i class="fa-regular fa-clock"></i><span th:text="${(r.cookingTime != null ? r.cookingTime : 0)} + ' phút'">0</span></span>
+                                <span class="meta-chip meta-chip-serving"><i class="fa-solid fa-bowl-rice"></i><span th:text="${(r.servings != null ? r.servings : 1)} + ' phần'">1 phần</span></span>
                                 <span class="meta-chip" th:each="t : ${recipeTagMap != null ? recipeTagMap[r.id] : null}" th:style="'border-color:' + ${t.colorCode} + '; color:' + ${t.colorCode}" th:text="${t.name}">Tag</span>
                             </div>
                         </div>
@@ -148,15 +168,32 @@
             </div>
 
             <div class="text-center mt-5" th:if="${totalPages > 1}">
-                <a class="btn btn-outline-success rounded-3 me-2" th:classappend="${pageNum == 0 ? ' disabled' : ''}" th:href="@{/app/community/circles/{id}(id=${circle.id}, page=${pageNum-1}, q=${keyword}, tagId=${selectedTagId})}">Trước</a>
+                <a class="btn btn-outline-success rounded-3 me-2" th:classappend="${pageNum == 0 ? ' disabled' : ''}" th:href="@{/app/community/circles/{id}(id=${circle.id}, page=${pageNum-1}, q=${keyword}, tagId=${selectedTagId})} + '#recipe-results'">Trước</a>
                 <span class="fw-bold text-success"><span th:text="${pageNum + 1}">1</span> / <span th:text="${totalPages}">1</span></span>
-                <a class="btn btn-outline-success rounded-3 ms-2" th:classappend="${pageNum >= totalPages-1 ? ' disabled' : ''}" th:href="@{/app/community/circles/{id}(id=${circle.id}, page=${pageNum+1}, q=${keyword}, tagId=${selectedTagId})}">Sau</a>
+                <a class="btn btn-outline-success rounded-3 ms-2" th:classappend="${pageNum >= totalPages-1 ? ' disabled' : ''}" th:href="@{/app/community/circles/{id}(id=${circle.id}, page=${pageNum+1}, q=${keyword}, tagId=${selectedTagId})} + '#recipe-results'">Sau</a>
             </div>
+            </section>
         </div>
     </div>
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('click', async (event) => {
+        const btn = event.target.closest('.copy-link-btn');
+        if (!btn) return;
+        const path = btn.dataset.copyPath || '';
+        const text = path.startsWith('http') ? path : window.location.origin + path;
+        try {
+            await navigator.clipboard.writeText(text);
+            const old = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check me-1"></i>Đã copy';
+            setTimeout(() => btn.innerHTML = old, 1400);
+        } catch (e) {
+            window.prompt('Copy link mời:', text);
+        }
+    });
+</script>
 </body>
 </html>

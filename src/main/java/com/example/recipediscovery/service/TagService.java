@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -93,14 +94,17 @@ public class TagService {
     @Transactional
     public void setRecipeTags(Long recipeId, List<Long> tagIds) {
         recipeTagRepo.deleteByRecipeId(recipeId);
-        if (tagIds != null) {
-            for (Long tagId : tagIds) {
-                if (tagRepo.existsById(tagId)) {
-                    RecipeTag rt = new RecipeTag();
-                    rt.setRecipeId(recipeId);
-                    rt.setTagId(tagId);
-                    recipeTagRepo.save(rt);
-                }
+        recipeTagRepo.flush();
+        if (tagIds == null || tagIds.isEmpty()) {
+            return;
+        }
+
+        for (Long tagId : new LinkedHashSet<>(tagIds)) {
+            if (tagId != null && tagRepo.existsById(tagId)) {
+                RecipeTag rt = new RecipeTag();
+                rt.setRecipeId(recipeId);
+                rt.setTagId(tagId);
+                recipeTagRepo.save(rt);
             }
         }
     }

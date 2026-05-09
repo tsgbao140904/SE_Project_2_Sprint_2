@@ -34,7 +34,7 @@ public class RecipeService {
         return recipeRepo.findByUserId(userId);
     }
 
-    // Tìm kiếm + Lọc theo user_category_id
+    // Tìm kiếm + lọc theo tag "Khám phá ẩm thực"
     public List<Recipe> searchUserRecipes(Long userId,
                                           String keyword,
                                           Long tagId) {
